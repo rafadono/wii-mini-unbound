@@ -1,0 +1,35 @@
+# KiCad
+*.bak
+*-bak
+*.kicad_prl
+*-backups/
+_autosave-*
+\#auto_saved_files#
+fp-info-cache
+*.lck
+~*.lck
+
+# Fabrication outputs (publish via Releases instead)
+**/gerbers/
+**/fab/
+*.zip
+
+# Firmware build
+build/
+*.uf2
+*.elf
+*.bin
+*.hex
+*.map
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
