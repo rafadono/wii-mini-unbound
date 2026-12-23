@@ -47,10 +47,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install KiCad CLI
+      - name: Install KiCad 8 CLI
         run: |
           sudo apt-get update
+          sudo apt-get install --no-install-recommends -y software-properties-common
+          sudo add-apt-repository --yes ppa:kicad/kicad-8.0-releases
+          sudo apt-get update
           sudo apt-get install --no-install-recommends -y kicad
+          kicad-cli --version
       - name: Run schematic ERC
         run: kicad-cli sch erc --exit-code-violations hardware/main-pcb/main-pcb.kicad_sch
       - name: Run PCB DRC when a board exists
