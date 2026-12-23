@@ -114,6 +114,10 @@ Because official Nintendo schematics for the Wii Mini are not publicly available
 
 Open an issue or pull request with measurements, photos, or improvements. Clearly label what was measured on real hardware versus proposed from documentation.
 
+## Support
+
+If you would like to support hardware prototyping, test boards, and development time, you can leave a tip on [Ko-fi](https://ko-fi.com/rafadono).
+
 ## Licensing
 
 Hardware designs are licensed under CERN-OHL-S-2.0, software and firmware under MIT, and documentation under CC-BY-4.0. See [LICENSE](LICENSE) for scope and [LICENSES/](LICENSES/) for full texts.
