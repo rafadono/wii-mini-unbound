@@ -13,7 +13,7 @@ Open-source All-in-One hardware mod concept for the Nintendo Wii Mini (`RVO-CPU-
 | KiCad schematics (`main-pcb`) | Placeholder only | Hierarchical sheet stubs exist; no symbols, wiring, footprints, or PCB layout |
 | QSB (`hardware/qsb/`) | Docs / map only | Proposed 24-pin FFC-2 map; no schematic or PCB; P2/P3 motherboard pads unverified |
 | Preliminary BOM | Specification only | Major ICs/connectors listed in [hardware/main-pcb/bom.csv](hardware/main-pcb/bom.csv); passives and final MPNs missing |
-| Pi Zero 2 W software | Host-tested core | Fail-closed storage policy, NAT preview/apply tool, SDL 4-port controller bridge; no AX88772 proof, GPIO adapters, SFTP, or thermal daemon yet |
+| Pi Zero 2 W software | Host-tested core | Fail-closed storage policy, thermal fan-curve policy, guarded power/reset policy, startup config validator, NAT helper, SDL 4-port controller bridge; no AX88772 proof, GPIO/I2C adapters, or SFTP service yet |
 | RP2350B firmware | Host-tested core | Protocol/report/wire C core tested on host; Pico SDK targets (`controller_link_probe`, `joybus_emulator`, `hstx_colorbar`) not yet built/measured on hardware; no AVE capture/genlock |
 
 ## Planned architecture (Rev A baseline)

@@ -44,8 +44,8 @@
 ## Stage 5 — Integration and controls
 
 - [ ] Implement the hardware adapter for power-sense, mux, and storage signals while keeping `storage_policy.py` fail-closed decisions intact.
-- [ ] Add remote power/reset control only after confirming pins, polarity, pulse durations, and isolation on the real board.
-- [ ] Implement TMP102 temperature reading, a bounded fan curve, tachometer/RPM monitoring, and safe fallback on missing sensor or fan failure.
+- [ ] Add remote power/reset GPIO hardware adapter only after confirming pins, polarity, pulse durations, and isolation on the real board (host-tested policy/controller is in `board_control.py`).
+- [ ] Add TMP102 I2C and PWM/tachometer hardware adapters and verify on hardware (host-tested bounded fan curve and fail-safe fallback are in `thermal_policy.py`).
 - [ ] Test repeated USB mode switches, Wii power on/off, failed unmounts, stale signals, physical button presses, and power loss without data loss or storage corruption.
 - [ ] Add SWD/OpenOCD and hub reset support only after validating wiring and electrical behavior.
 

@@ -5,6 +5,13 @@ Bluetooth design uses the RP2350B as four independent Joybus controller
 targets; it does not add GameCube sockets or connect wired controllers to the
 RP2350 GPIOs.
 
+## Board revision strategy
+
+The AIO main PCB (`hardware/main-pcb/`) is revision-agnostic because it connects strictly through `FFC-1` (26-pin) and `FFC-2` (24-pin). Only the QSB depends on Wii Mini motherboard pad geometry.
+
+- **Primary target (`RVO-CPU-01`):** Most common and best-documented revision; the first QSB schematic and layout will target `RVO-CPU-01`.
+- **Deferred variant (`RVO-CPU-10`):** Not yet supported. Supporting `RVO-CPU-10` only requires a separate QSB variant once a real `RVO-CPU-10` motherboard is inspected, photographed at 1:1 scale, and continuity-mapped.
+
 ## Four-port revision
 
 The planned FFC-2 interface changes from 20 to 24 circuits at 0.5 mm pitch.
