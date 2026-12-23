@@ -303,7 +303,7 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
 2. **Photogrammetric Reference:** Take perpendicular top-down photos of both sides of the motherboard next to a millimeter ruler to aid QSB footprint verification.
 
-3. **Mechanical Volume Check:** Temporarily remove the DVD optical drive to inspect available clearance for the AIO PCB, Noctua 40 mm fan, and rear I/O cutouts (USB-C, Mini-HDMI, microSD).
+3. **Mechanical Volume Check:** Temporarily remove the DVD optical drive to inspect available clearance for the AIO PCB, Noctua 40 mm fan, rear I/O cutouts (USB-C, Mini-HDMI, microSD), and measure the factory DVD screw boss coordinates for the planned 3D-printed internal mounting bracket (see [`hardware/mechanical/README.md`](../hardware/mechanical/README.md)).
 
 ### Stage 1: Softmod, 480p Enable & Pi Zero 2 W Wi-Fi Networking Proof (Easiest / Fastest Wins)
 
@@ -359,7 +359,7 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
 3. **USB & SWD Bring-Up:** Verify `USB2514B` + internal USB drive (`J3`) in Console Mode (`SEL=0`) and Pi Host Mode (`SEL=1`). Flash the validated Stage 2 firmware to `RP2350B` from the Pi Zero 2 W via SWD/OpenOCD.
 
-4. **Final Enclosure Assembly:** Connect `FFC-1`, `FFC-2`, and the 18 AWG 12V power harness; mount the **Noctua NF-A4x10 5V PWM**; and finalize the Pi Python/systemd daemon (TMP102 thermal fan curve, automatic SFTP switching via `WII_3V3_SENSE`, and remote Power/Reset).
+4. **Final Enclosure Assembly:** Secure the AIO PCB (and optional rear I/O daughterboard) to the factory DVD drive standoffs using the planned PETG/ASA mounting bracket ([`hardware/mechanical/README.md`](../hardware/mechanical/README.md)); connect `FFC-1`, `FFC-2`, and the 18 AWG 12V power harness; mount the **Noctua NF-A4x10 5V PWM**; and finalize the Pi Python/systemd daemon (TMP102 thermal fan curve, automatic SFTP switching via `WII_3V3_SENSE`, and remote Power/Reset).
 
 ### Execution Priority Summary
 

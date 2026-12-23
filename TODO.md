@@ -23,6 +23,7 @@
 - [ ] Calculate the simultaneous 12 V, 5.1 V, and 3.3 V power budget, losses, transients, and thermal margin; measure PD negotiation, ripple, startup, and inrush under real loads.
 - [ ] Complete and test the USB hub/mux state table: host exclusion, role-switch sequence, reset, back-power protection, and fault response. Also confirm that the physical power button cannot trigger an unsafe transition.
 - [ ] Confirm the supported Wii Mini revision and mechanical dimensions; verify alignment, connectors, cooling, HDMI clearance, fan fit, button access, and whether rear I/O ports fit on the main PCB or require a passive rear I/O daughterboard before ordering production PCBs.
+- [ ] Record factory DVD drive screw boss coordinates and vertical clearances, and invite a community-designed PETG/ASA mounting bracket in [`hardware/mechanical/`](hardware/mechanical/README.md) (PCB carrier, rear I/O strain relief, flex guides, and Noctua 40 mm fan mount).
 
 ## Stage 1 — Raspberry Pi Zero 2 W
 

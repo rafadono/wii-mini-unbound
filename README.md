@@ -19,7 +19,8 @@ The Wii Mini is Nintendo's most stripped-down Wii revision—shipped without Wi-
 | --- | --- | --- |
 | Architecture & spec | WIP (draft) | Documented in [docs/wii_mini_aio_spec.md](docs/wii_mini_aio_spec.md); open risks tracked in [docs/hardware_interface_risks.md](docs/hardware_interface_risks.md) |
 | KiCad schematics (`main-pcb`) | Placeholder only | Hierarchical sheet stubs exist; no symbols, wiring, footprints, or PCB layout |
-| QSB (`hardware/qsb/`) | Docs / map only | Proposed 24-pin FFC-2 map; no schematic or PCB; P2/P3 motherboard pads unverified |
+| QSB (`hardware/qsb/`) | Docs / map only | Split `QSB-Video` + `QSB-IO` plan (`RVO-CPU-01` first); no schematic or PCB; P2/P3 motherboard pads unverified |
+| Mechanical (`hardware/mechanical/`) | Concept only | 3D-printed bracket reusing DVD drive standoffs; no CAD model yet (community CAD help wanted) |
 | Preliminary BOM | Specification only | Major ICs/connectors listed in [hardware/main-pcb/bom.csv](hardware/main-pcb/bom.csv); passives and final MPNs missing |
 | Pi Zero 2 W software | Host-tested core | Fail-closed storage policy, thermal fan-curve policy, guarded power/reset policy, startup config validator, NAT helper, SDL 4-port controller bridge; no AX88772 proof, GPIO/I2C adapters, or SFTP service yet |
 | RP2350B firmware | Host-tested core | Protocol/report/wire C core tested on host; Pico SDK targets (`controller_link_probe`, `joybus_emulator`, `hstx_colorbar`) not yet built/measured on hardware; no AVE capture/genlock |
@@ -61,7 +62,8 @@ flowchart LR
 - [docs/hardware_interface_risks.md](docs/hardware_interface_risks.md) — Interface map, risk register, and validation gates
 - [TODO.md](TODO.md) — Tracked remaining work across hardware, firmware, software, and docs
 - [hardware/main-pcb/README.md](hardware/main-pcb/README.md) — Main PCB placeholder project and [bom.csv](hardware/main-pcb/bom.csv)
-- [hardware/qsb/README.md](hardware/qsb/README.md) — Proposed 4-port QSB and [joybus-four-port-map.csv](hardware/qsb/joybus-four-port-map.csv)
+- [hardware/qsb/README.md](hardware/qsb/README.md) — Split 4-port QSB plan and [joybus-four-port-map.csv](hardware/qsb/joybus-four-port-map.csv)
+- [hardware/mechanical/README.md](hardware/mechanical/README.md) — Internal 3D-printed mounting bracket concept (reuses DVD drive standoffs)
 - [firmware/rp2350/README.md](firmware/rp2350/README.md) — RP2350B firmware and host tests
 - [software/pi-zero/README.md](software/pi-zero/README.md) and [software/pi-zero/design.md](software/pi-zero/design.md) — Pi Zero 2 W software architecture and tests
 
@@ -70,7 +72,8 @@ flowchart LR
 ```
 docs/                Specifications, risk register, design notes
 hardware/main-pcb/   KiCad project placeholder for the AIO main board
-hardware/qsb/        QSB documentation and proposed 4-port pin map
+hardware/qsb/        Split QSB documentation and proposed 4-port pin map
+hardware/mechanical/ 3D-printed mounting bracket concept (DVD standoffs)
 firmware/rp2350/     RP2350B firmware (HSTX test, Joybus PIO, SPI protocol)
 software/pi-zero/    Pi Zero 2 W Python services, tools, and tests
 ```
@@ -106,6 +109,7 @@ Because official Nintendo schematics for the Wii Mini are not publicly available
 - **High-resolution motherboard photos:** Top and bottom photos of different Wii Mini revisions (`RVO-CPU-01`, `RVO-CPU-10`, or any other revision) taken flat/orthogonally with a ruler or caliper in frame for 1:1 scale calibration.
 - **Continuity and pad measurements:** Verified trace continuity maps, especially for GameCube Joybus Ports 2 and 3 next to the GPU, plus `AVE-RVL` and connector pin-1 orientations.
 - **KiCad design and review:** Schematic capture, footprint verification, 4-layer PCB layout, ERC/DRC checks, and power/thermal budget review.
+- **3D CAD / mechanical design:** Designing a PETG/ASA internal mounting bracket in [`hardware/mechanical/`](hardware/mechanical/README.md) that reuses the removed DVD drive screw bosses for PCB support, rear I/O strain relief, flex routing, and Noctua fan mounting.
 - **Bench testing:** Empirical validation of USB-Ethernet `AX88772` gadget compatibility on a real Wii Mini, RP2350B Pico SDK builds, logic-analyzer Joybus captures, and AVE video/audio capture.
 
 Open an issue or pull request with measurements, photos, or improvements. Clearly label what was measured on real hardware versus proposed from documentation.
