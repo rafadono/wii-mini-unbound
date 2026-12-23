@@ -45,6 +45,8 @@ Use separate, narrowly privileged `systemd` services where practical. Keep hardw
 
 **Implemented core (host-tested only):** `storage_policy.py` contains model-agnostic fail-closed decisions, and `storage_coordinator.py` orders mode requests and drive operations through injected adapters. It does not configure Linux mounts or operate GPIO. The power-on authorization rule is not connected to a physical or software power-control adapter.
 
+**Network proof support:** `tools/stage1_network.py` can preview or explicitly apply a NetworkManager shared-mode profile, which provides routed/NAT forwarding while retaining Wi-Fi as the Pi default route. The setup does not configure a USB gadget function and does not establish Wii compatibility.
+
 **Exit gate:** the console sees a working network connection through the Pi, file transfers complete and verify correctly, and the Pi can reboot repeatedly with its root filesystem protected.
 
 **Open compatibility check:** the specification calls for AX88772 emulation. Confirm that the Wii Mini's installed driver accepts a Pi USB-gadget implementation; a generic CDC-ECM/RNDIS gadget is not evidence of AX88772 compatibility. If it does not, choose a supported alternative before integrating this into the console. The Pi gadget must not be presented as compatible until tested on the target Wii.
@@ -52,9 +54,13 @@ Use separate, narrowly privileged `systemd` services where practical. Keep hardw
 ### Stage 2 — Bluetooth-to-SPI controller bridge
 
 1. Define the SPI electrical mapping, voltage levels, bus ownership, chip-select behavior, and reset/recovery behavior with the RP2350B firmware.
-2. Specify a versioned packet format with sequence number, timestamp, controller identity, button state, stick/trigger values, and validity flags.
+2. Specify a versioned packet format with sequence number, timestamp, port/slot, button state, stick/trigger values, and validity flags.
 3. Implement Bluetooth pairing/input separately from SPI transport; reject malformed or stale state and bound queue depth so old controller input cannot accumulate.
 4. Measure end-to-end latency and packet loss on a bench setup; confirm Joybus timing remains the RP2350B firmware's responsibility.
+
+**Implemented software contract:** `controller_protocol.py` defines a 28-byte v1 frame with CRC-16/CCITT, sequence, monotonic timestamp, four controller ports, connection flag, 16-bit buttons, four signed axes, and two unsigned triggers. `controller_input.py` uses SDL's common GameController mapping for recognized Bluetooth HID pads, and `controller_bridge.py` sends the latest state for all four ports over SPI. Devices not mapped by SDL need an SDL mapping database entry. The RP2350 C code decodes the same frame, maps each port to the standard 8-byte GameCube report, and includes a Pico SDK Joybus PIO emulator using four independent state machines/data lines. Host tests validate port decoding and response bit packing, not signal timing. A separate SPI link-probe and HSTX color-bar target are included; AVE capture/genlock remains open.
+
+**Hardware gates:** the Pico 2 GPIO16–19 SPI and GPIO8–11 Joybus defaults are provisional bench assignments. The current PCB/QSB draft routes only the safe Port 1 and Port 4 Joybus signals; ports 2 and 3 need additional board routing and safe signal access before a physical four-port build is possible. Validate all four pin mappings, voltage levels, pull-up/open-drain behavior, SPI framing/recovery, Joybus timing and command compatibility with a logic analyzer.
 
 **Exit gate:** packet format and pinout are agreed with firmware, controller state is stable over SPI, and measured latency/loss meet targets that are set before implementation.
 
@@ -73,7 +79,7 @@ Use separate, narrowly privileged `systemd` services where practical. Keep hardw
 | --- | --- | --- |
 | Pi USB network | USB gadget intended to emulate AX88772; routed/NAT Wi-Fi forwarding is the first test path | Wii driver compatibility, gadget descriptors/kernel support, addressing, and any transparent-bridge support |
 | Internal USB drive | USB mux selects console or Pi access; Pi provides SFTP/Samba | Pi USB host/device wiring and role sequence; filesystem and mount policy; protection against physical Wii power-on while a mounted drive is connected to the Pi |
-| Pi ↔ RP2350B | RP GPIO32–35 are identified as SPI0; Pi carries Bluetooth state | Pi-side pin mapping, signal levels, SPI mode/clock, framing, timeouts, reset and recovery |
+| Pi ↔ RP2350B | Pi SPI0 master defaults to mode 0 at 1 MHz; the software frame is v1 and 28 bytes | Exact Pi-to-Pico header wiring and voltage confirmation; Pico 2 bench GPIO16–19 differ from final-board RP2350B GPIO32–35; SPI error recovery and real-time latency measurement |
 | Power/reset | Pi GPIO5/6 drive optocoupler inputs | Confirmed Pi header mapping, polarity, pulse duration, and safe behavior |
 | Thermal/fan | TMP102 at I2C address `0x48`; tach GPIO23; PWM GPIO18 | Pi header mapping, sensor placement, fan curve thresholds, tach units and fault thresholds |
 | USB hub/mux | Hub reset is connected to `PI_GPIO27`; hardware interlock controls mux select | Pi-side mux request mapping and observable mux/drive state |

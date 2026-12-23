@@ -1,0 +1,35 @@
+services:
+  controller-bridge:
+    build:
+      context: ./software/pi-zero
+      dockerfile: Dockerfile
+    image: wii-mini-unbound/pi-zero-controller:local
+    restart: unless-stopped
+    init: true
+    user: "0:0"
+    devices:
+      - "${SPI_DEVICE_PATH:-/dev/spidev0.0}:${SPI_DEVICE_PATH:-/dev/spidev0.0}"
+    volumes:
+      - /dev/input:/dev/input:ro
+      - /run/udev:/run/udev:ro
+    environment:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    command:
+      - --spi-bus
+      - "${SPI_BUS:-0}"
+      - --spi-device
+      - "${SPI_DEVICE:-0}"
+      - --spi-speed-hz
+      - "${SPI_SPEED_HZ:-1000000}"
+      - --rate-hz
+      - "${CONTROLLER_RATE_HZ:-250}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true

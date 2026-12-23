@@ -18,6 +18,21 @@ jobs:
       - name: Run Pi Zero diagnostics and project-data tests
         run: python -m unittest discover -s software/pi-zero/tests -v
 
+  rp2350-protocol-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run portable firmware protocol tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic \
+            -Ifirmware/rp2350/include \
+            firmware/rp2350/src/controller_protocol.c \
+            firmware/rp2350/src/joybus_report.c \
+            firmware/rp2350/src/joybus_wire.c \
+            firmware/rp2350/tests/test_controller_protocol.c \
+            -o /tmp/wii-controller-protocol-test
+          /tmp/wii-controller-protocol-test
+
   markdown:
     runs-on: ubuntu-latest
     steps:

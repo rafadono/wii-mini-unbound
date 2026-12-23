@@ -1,0 +1,5 @@
+Port,RP2350B_GPIO,RP2350_slot,FFC2_pin,Wii_Mini_source,Status
+1,28,0,13,Factory test pad,Continuity must be checked on target board
+2,29,1,21,GPU-adjacent controller line,Exact pad and continuity not verified
+3,30,2,22,GPU-adjacent controller line,Exact pad and continuity not verified
+4,31,3,14,Factory test pad,Continuity must be checked on target board

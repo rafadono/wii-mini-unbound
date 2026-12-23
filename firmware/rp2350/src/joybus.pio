@@ -1,0 +1,38 @@
+.program joybus
+.side_set 1 opt pindirs
+
+; The 30 MHz PIO clock makes each 120-cycle Joybus bit exactly 4 us.
+.public listen
+listen:
+    set pindirs, 0 side 0
+listen_bit:
+    wait 0 pin 0 side 0 [31]
+    nop side 0 [30]
+    in pins, 1 side 0
+    wait 1 pin 0 side 0
+    wait 0 pin 0 side 0
+    jmp listen_bit side 0
+
+.public transmit
+transmit:
+    set pins, 0 side 0
+    set pindirs, 0 side 0
+    pull block side 0
+    out y, 8 side 0
+transmit_bit:
+    out x, 1 side 1 [28]
+    jmp !x, transmit_zero side 1
+    nop side 0 [31]
+    nop side 0 [31]
+    nop side 0 [9]
+    nop side 0 [14]
+    jmp y-- transmit_bit side 0
+    jmp listen side 0
+transmit_zero:
+    nop side 1 [31]
+    nop side 1 [17]
+    nop side 1 [9]
+    nop side 0 [23]
+    nop side 0 [4]
+    jmp y-- transmit_bit side 0
+    jmp listen side 0

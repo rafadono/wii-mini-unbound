@@ -16,7 +16,7 @@ This document defines the complete, streamlined electrical, mechanical, thermal,
 
 2. **Digital Video & Audio (Mini-HDMI 480p):** `RP2350B` capturing 1.8V digital YCbCr + I2S from the `AVE-RVL` encoder and outputting native TMDS via the hardware `HSTX` peripheral.
 
-3. **2x GameCube Controller Ports (Ports 1 & 4 — Joybus):** `Raspberry Pi Zero 2 W` handling Bluetooth Classic/BLE controllers (DualSense, Switch Pro, Xbox) and forwarding low-latency state packets over SPI to `RP2350B` PIO state machines, tapped exclusively from the safe, factory-protected Port 1 & 4 motherboard test pads.
+3. **4x GameCube Controller Compatibility (Joybus):** `Raspberry Pi Zero 2 W` handles four Bluetooth Classic/BLE controllers (DualSense, Switch Pro, Xbox) and forwards low-latency state packets over SPI to four `RP2350B` PIO state machines. The intended hardware map assigns GPIO28–31 to Wii Mini ports 1–4 and expands FFC-2 from 20 to 24 circuits. Ports 1 and 4 have documented test pads; ports 2 and 3 require board-specific identification beside the GPU. The QSB routing is not yet verified or manufacturing-ready.
 
 4. **Wi-Fi Networking (No Original Broadcom Module):** `Raspberry Pi Zero 2 W` operating in USB Gadget mode intended to emulate an `ASIX AX88772` USB-Ethernet adapter. Target-driver compatibility and the Wi-Fi forwarding mode (routing/NAT or a verified layer-2 bridge) are open Stage 1 validation items.
 
@@ -30,7 +30,7 @@ This document defines the complete, streamlined electrical, mechanical, thermal,
 
 * **4-Switch Buck-Boost (`TPS55288`):** Removed. Replaced by a single-chip 20V-to-12V Buck (`TPS54560BDDAR`), eliminating external Buck MOSFETs and Kelvin current-sense routing.
 
-* **GameCube Ports 2 & 3:** Removed from QSB to avoid risky raw-via soldering next to the `Hollywood-2` GPU.
+* **Four-port QSB status:** A 24-circuit FFC-2 pin map now assigns GPIO28–31 to Wii Mini ports 1–4. The `miniGCii` reference documents P1/P4 test pads and four GPIO lines beside the GPU, but P2/P3 pad coordinates have not been verified on the target motherboard. Do not fabricate or connect those two routes until board-specific identification and continuity checks are complete.
 
 * **3.5mm Analog Audio, Original Wi-Fi SDIO Card, Analog Component/RGB Video:** Excluded.
 
@@ -165,7 +165,7 @@ A **4-layer PCB** (1.6 mm FR-4, $T_g \ge 150^\circ\text{C}$, **ENIG finish**, JL
 
 * **Port 4 (`DN4`):** Unpopulated test pads with $15\ \text{k}\Omega$ pull-downs.
 
-### Sheet 3: RP2350B Video Pipeline, HDMI HSTX & GameCube Ports 1 & 4 (`03_RP2350_Video_GC.kicad_sch`)
+### Sheet 3: RP2350B Video Pipeline, HDMI HSTX & Current GameCube Routes (`03_RP2350_Video_GC.kicad_sch`)
 
 ```
 [FFC-1 (26P) from QSB] (1.8V Domain)
@@ -185,8 +185,11 @@ A **4-layer PCB** (1.6 mm FR-4, $T_g \ge 150^\circ\text{C}$, **ENIG finish**, JL
   GPIO22     (HDMI_HPD) <--- [10k/20k Divider from J2 Pin 19]
   GPIO24/25  (DDC_SDA/SCL) <---> [2x BSS138 Level Shifters (3.3V <-> 5V)] <---> [J2 Pin 15/16]
   
-  GPIO28 (GC_DATA_P1) <---> [100R Series] <---> [1k Pull-up to 3V3_LOG] ---> [USBLC6-2SC6] ---> FFC-2
-  GPIO31 (GC_DATA_P4) <---> [100R Series] <---> [1k Pull-up to 3V3_LOG] ---> [USBLC6-2SC6] ---> FFC-2
+  GPIO28 (GC_DATA_P1) <---> [100R Series] <---> [1k Pull-up to 3V3_LOG] ---> ESD ---> FFC-2 pin 13
+  GPIO29 (GC_DATA_P2) <---> [100R Series] <---> [1k Pull-up to 3V3_LOG] ---> ESD ---> FFC-2 pin 21
+  GPIO30 (GC_DATA_P3) <---> [100R Series] <---> [1k Pull-up to 3V3_LOG] ---> ESD ---> FFC-2 pin 22
+  GPIO31 (GC_DATA_P4) <---> [100R Series] <---> [1k Pull-up to 3V3_LOG] ---> ESD ---> FFC-2 pin 14
+  FFC-2 pins 21/22 continue to motherboard Joybus lines P2/P3; exact GPU-adjacent pads remain to be identified and continuity-verified.
 
   GPIO32..35 (SPI0) <---> Pi Zero 2 W SPI0 (MISO/CS/SCK/MOSI for BT Controllers)
   SWCLK/SWDIO/RUN   <---> [3x 33R Series] <---> Pi Zero 2 W GPIOs (OpenOCD Remote Flash)
@@ -241,19 +244,19 @@ Cross-check QSB coordinates against these verified community sources before orde
 
 * **Reference Voltage:** Pins `23, 24` (`1V8_AVE` — feeds `U14` VCCA only, $<5\ \text{mA}$) | Pin `25` (`NC`)
 
-**FFC-2 (20-Pin, 0.5 mm Pitch) — SD, USB, GC Ports 1 & 4, Control (3.3V Domain):**
+**FFC-2 (24-Pin, 0.5 mm Pitch) — SD, USB, GC Ports 1–4, Control (3.3V Domain):**
 
-* **GND:** Pins `1, 4, 11, 15, 20`
+* **GND:** Pins `1, 4, 11, 15, 20, 23, 24`
 
 * **USB 2.0:** Pins `2, 3` (`WII_USB_DP`, `WII_USB_DM` from desoldered rear USB port pads)
 
 * **Native microSD Test Points:** Pin `5` (`SD_CLK`), Pin `6` (`SD_CMD`), Pins `7–10` (`SD_D0–D3`), Pin `12` (`SD_CD`)
 
-* **GameCube Joybus (Safe Pads Only):** Pin `13` (`GC_DATA_P1`), Pin `14` (`GC_DATA_P4`)
+* **GameCube Joybus:** Pin `13` (`GC_DATA_P1`), Pin `21` (`GC_DATA_P2`), Pin `22` (`GC_DATA_P3`), and Pin `14` (`GC_DATA_P4`). Pins 21/22 are new; their motherboard endpoints are GPU-adjacent and not yet identified.
 
 * **Control & Sense:** Pin `16` (`WII_PWR_BTN`), Pin `17` (`WII_RST_BTN`), Pin `18` (`WII_3V3_SENSE`), Pin `19` (`3V3_WII` for microSD VDD)
 
-## 6. Streamlined Bill of Materials (BOM — Turnkey PCBA Ready)
+## 6. Preliminary Bill of Materials (not order-ready)
 
 | Designator | MPN | Package | Qty | Function | 
 | ----- | ----- | ----- | ----- | ----- | 
@@ -264,7 +267,7 @@ Cross-check QSB coordinates against these verified community sources before orde
 | `U6` | `TPS2553DBVR` | SOT-23-6 | 1 | 1.5A eFuse for external USB-A (`J5`) | 
 | `U7` | `USB2514B-AEZC` | SQFN-36 | 1 | 4-port USB 2.0 High-Speed Hub (`Y2`: 24 MHz) | 
 | `U8, U9` | `TS3USB221RSER` | UQFN-10 | 2 | Dual-Role USB 2.0 switches (Console / SFTP) | 
-| `U12` | `RP2350B` | QFN-80 (0.4 mm) | 1 | Dual-Core MCU: HSTX HDMI + 2x Joybus (`Y1`: 12 MHz) | 
+| `U12` | `RP2350B` | QFN-80 (0.4 mm) | 1 | Dual-Core MCU: HSTX HDMI + four planned Joybus targets; QSB routing not yet verified (`Y1`: 12 MHz) |
 | `U13` | `W25Q128JVSIQ` | SOIC-8 | 1 | 16MB QSPI Flash for `RP2350B` | 
 | `U14` | `SN74AVC16T245DGGR` | TSSOP-48 | 1 | 16-bit 1.8V-to-3.3V level shifter (`Ioff`) | 
 | `U15` | `SI5351A-B-GT` | MSOP-10 | 1 | Optional I2C clock generator (Genlock backup) | 
@@ -278,7 +281,7 @@ Cross-check QSB coordinates against these verified community sources before orde
 | `J2` | `0474320001` | SMD 19-pin | 1 | Mini-HDMI Type C receptacle | 
 | `J3, J5` | `67329-8000` | USB-A Female | 2 | Internal USB storage (`J3`) & External USB (`J5`) | 
 | `J4` | `104031-0811` | SMD Push-Push | 1 | Right-angle microSD slot | 
-| `J6, J7` | `0541042631` / `0541042031` | FFC 0.5 mm ZIF | 2 | 26-pin & 20-pin FFC connectors to QSB | 
+| `J6, J7` | `0541042631` / TBD | FFC 0.5 mm ZIF | 2 | 26-pin FFC-1 and revised 24-circuit FFC-2 connector to QSB; confirm exact MPN, contact side, and flex compatibility |
 
 ## 7. Sequential Solo-Builder Execution Roadmap (Stages 0–5)
 
@@ -316,7 +319,7 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
 * **Milestone 2A (HSTX HDMI Output):** Wire a Pico 2 to a Mini-HDMI breakout via $8 \times 240\ \Omega$ series resistors and verify a stable 480p color-bar test pattern on your TV.
 
-* **Milestone 2B (Bluetooth** $\to$ **SPI** $\to$ **Joybus):** Implement the Pi Zero 2 W Bluetooth controller daemon sending state packets over SPI to the Pico 2, and verify 250 kbps Joybus output on a logic analyzer.
+* **Milestone 2B (Bluetooth** $\to$ **SPI** $\to$ **Joybus):** Implement the Pi Zero 2 W Bluetooth controller daemon for four pads, send four state slots over SPI to the Pico 2, then verify all four independent 250 kbps Joybus outputs on a logic analyzer. The planned map is GPIO28–31 via FFC-2 pins 13, 21, 22, and 14 for ports 1–4. Identify and continuity-test the two GPU-adjacent Port 2/3 lines on the target motherboard before integration; see [the QSB four-port map](../hardware/qsb/joybus-four-port-map.csv).
 
 * **Milestone 2C (AVE Video Capture & Genlock):** Connect a `74AVC16T245` breakout (1.8V $\to$ 3.3V) to capture digital YCbCr + I2S from `AVE-RVL`. **Key decision resolved here:** Confirm whether `CLOCK_GPIN0` Genlock holds rock-solid HDMI sync or if populating the `Si5351A` clock generator is required.
 

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wii-mini-unbound-pi"
+version = "0.1.0"
+description = "Pi Zero 2 W services for Wii Mini Unbound"
+requires-python = ">=3.11"
+dependencies = [
+    "PySDL2>=0.9.16,<0.10",
+    "spidev>=3.6,<4",
+]
+
+[project.scripts]
+wii-mini-controller-bridge = "wii_mini_unbound.controller_bridge:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
