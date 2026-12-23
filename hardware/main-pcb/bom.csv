@@ -26,4 +26,4 @@ J3,67329-8000,USB-A female,1,Internal USB storage connector,TBD,TBD,docs/wii_min
 J5,67329-8000,USB-A female,1,External USB connector,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 J4,104031-0811,SMD push-push,1,Right-angle microSD slot,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 J6,0541042631,FFC 26-pin 0.5 mm,1,FFC connector to QSB,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-J7,0541042031,FFC 20-pin 0.5 mm,1,FFC connector to QSB,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+J7,TBD,FFC 24-pin 0.5 mm,1,FFC-2 connector to QSB (revised from 20-pin; confirm MPN and contact side),TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only

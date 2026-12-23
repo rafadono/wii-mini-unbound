@@ -1,5 +1,8 @@
 # Nintendo Wii Mini (RVO-CPU-01) All-in-One (AIO) Hardware Specification & KiCad Design Guide
 
+> **Status: Work in Progress (WIP) — Design Baseline Only.**
+> Do not fabricate or solder from this document yet. No motherboard pads, schematics, PCB layouts, or power budgets have been verified on real Wii Mini hardware. See [hardware_interface_risks.md](hardware_interface_risks.md) and [TODO.md](../TODO.md) for open validation gates.
+
 **Document Revision:** 2.1 (Streamlined Solo-Builder Production Baseline + Sequential Roadmap)
 **Target Platform:** Nintendo Wii Mini (`RVO-CPU-01` / `RVO-CPU-10` Motherboard)
 **Target Manufacturing Standard:** IPC-2221B, IPC-2152, IPC-7351B/C, IPC-A-610 Class 2
@@ -56,7 +59,7 @@ This document defines the complete, streamlined electrical, mechanical, thermal,
 
 5. **Anti-Backpowering Level Shifter (`SN74AVC16T245`):** `Ioff` circuitry prevents 3.3V standby leakage into the unpowered 1.8V `AVE-RVL` chip.
 
-6. **ESD & Surge Protection (IEC 61000-4-2):** `SMBJ22A` on `VBUS_RAW`, `TPD4E05U06` (0.45 pF) on HDMI TMDS, and `USBLC6-2SC6`/`USBLC6-4SC6` on USB-C CC, USB-A, microSD, and GC Ports 1 & 4.
+6. **ESD & Surge Protection (IEC 61000-4-2):** `SMBJ22A` on `VBUS_RAW`, `TPD4E05U06` (0.45 pF) on HDMI TMDS, and `USBLC6-2SC6`/`USBLC6-4SC6` on USB-C CC, USB-A, microSD, and GC Ports 1–4 (Ports 2 & 3 pending pad verification).
 
 ### 2.3 Cooling Upgrade (Noctua 5V PWM)
 
@@ -327,11 +330,11 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
 *Validate all mechanical tolerances against the Wii Mini before ordering the main 4-layer PCBA.*
 
-1. **1:1 Paper/Transparency Check:** Route the 2-layer, 0.8 mm QSB in KiCad, print at 1:1 scale on paper or acetate, and verify alignment over every castellated pad (`AVE-RVL`, microSD, USB, GC Ports 1 & 4, Power/Reset).
+1. **1:1 Paper/Transparency Check:** Route the 2-layer, 0.8 mm QSB in KiCad, print at 1:1 scale on paper or acetate, and verify alignment over every castellated pad (`AVE-RVL`, microSD, USB, GC Ports 1–4 once P2/P3 are located, Power/Reset).
 
 2. **Fabricate & Solder QSB:** Order only the QSB (low cost), solder it flush to the motherboard, and verify continuity to the `FFC-1` and `FFC-2` connectors.
 
-3. **Live Console Bench Test:** Using FFC-to-pin breakouts on the bench, verify passive microSD, Reset button, GC Ports 1 & 4, and your Stage 2 Pico 2 HDMI pipeline on the live console.
+3. **Live Console Bench Test:** Using FFC-to-pin breakouts on the bench, verify passive microSD, Reset button, GC Ports 1 & 4 (plus P2/P3 once verified by continuity), and your Stage 2 Pico 2 HDMI pipeline on the live console.
 
 ### Stage 4: Main 4-Layer AIO PCB Layout & Turnkey PCBA Order
 

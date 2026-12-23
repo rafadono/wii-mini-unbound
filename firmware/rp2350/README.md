@@ -15,6 +15,7 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic \
   -Ifirmware/rp2350/include \
   firmware/rp2350/src/controller_protocol.c \
   firmware/rp2350/src/joybus_report.c \
+  firmware/rp2350/src/joybus_wire.c \
   firmware/rp2350/tests/test_controller_protocol.c \
   -o /tmp/wii-controller-protocol-test
 /tmp/wii-controller-protocol-test

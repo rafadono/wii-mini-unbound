@@ -1,43 +1,97 @@
 # Wii Mini Unbound
 
-Open-source All-in-One hardware mod for the Nintendo Wii Mini (`RVO-CPU-01`): a 4-layer KiCad PCB featuring USB-C PD, RP2350B HSTX HDMI, GameCube Joybus, Pi Zero 2 W Wi-Fi/SFTP, internal USB storage, and microSD.
+> **Work in Progress (WIP) — Design & Prototyping Stage.**
+> This repository is **not** ready to fabricate, solder, or install on a Wii Mini. The KiCad files are structural placeholders, no QSB artwork or PCB layout exists yet, and no design in this repo has been electrically verified on real console hardware.
 
-> Status: early design phase (Rev A). Nothing here is ready to build yet.
+Open-source All-in-One hardware mod concept for the Nintendo Wii Mini (`RVO-CPU-01`): a planned 4-layer KiCad PCB featuring USB-C PD, RP2350B HSTX HDMI, 4-port emulated GameCube Joybus (Bluetooth controllers), Pi Zero 2 W Wi-Fi/SFTP, internal USB storage, and native microSD passthrough.
 
-## Features (Rev A baseline)
+## Current status
 
-| Subsystem | Implementation |
-| --- | --- |
-| Power | USB-C PD 100 W target (20 V / 5 A, `STUSB4500`), 12 V / 5.1 V bucks (`TPS54560B`), 3.3 V LDO |
-| Video / Audio | Mini-HDMI 480p via `RP2350B` HSTX, digital YCbCr + I2S tap from `AVE-RVL` |
-| Controllers | 2x GameCube ports (1 and 4, Joybus) + Bluetooth controllers via Pi Zero 2 W |
-| Networking | Pi Zero 2 W USB-Ethernet gadget with Wi-Fi forwarding; AX88772 and bridge compatibility are unverified |
-| Storage | Internal USB-A (hub `USB2514B`), SFTP/Samba access when the Wii is off |
-| Misc | Native microSD passthrough, remote Power/Reset, SWD, PWM fan control |
+| Area | Status | Notes |
+| --- | --- | --- |
+| Architecture & spec | WIP (draft) | Documented in [docs/wii_mini_aio_spec.md](docs/wii_mini_aio_spec.md); open risks tracked in [docs/hardware_interface_risks.md](docs/hardware_interface_risks.md) |
+| KiCad schematics (`main-pcb`) | Placeholder only | Hierarchical sheet stubs exist; no symbols, wiring, footprints, or PCB layout |
+| QSB (`hardware/qsb/`) | Docs / map only | Proposed 24-pin FFC-2 map; no schematic or PCB; P2/P3 motherboard pads unverified |
+| Preliminary BOM | Specification only | Major ICs/connectors listed in [hardware/main-pcb/bom.csv](hardware/main-pcb/bom.csv); passives and final MPNs missing |
+| Pi Zero 2 W software | Host-tested core | Fail-closed storage policy, NAT preview/apply tool, SDL 4-port controller bridge; no AX88772 proof, GPIO adapters, SFTP, or thermal daemon yet |
+| RP2350B firmware | Host-tested core | Protocol/report/wire C core tested on host; Pico SDK targets (`controller_link_probe`, `joybus_emulator`, `hstx_colorbar`) not yet built/measured on hardware; no AVE capture/genlock |
 
-Full specification: [docs/wii_mini_aio_spec.md](docs/wii_mini_aio_spec.md)
+## Planned architecture (Rev A baseline)
 
-Hardware planning: [interface risks and validation gates](docs/hardware_interface_risks.md) · [preliminary main-board BOM](hardware/main-pcb/bom.csv)
+```mermaid
+flowchart LR
+  USBC["USB-C PD (100W target)"] --> PWR["STUSB4500 + 12V / 5.1V Bucks + 3.3V LDO"]
+  PWR --> WII["Wii Mini (RVO-CPU-01)"]
+  PWR --> SYS["Main PCB + Peripherals"]
 
-## Licensing
+  WII -->|"FFC-1: AVE 1.8V YCbCr/I2S"| RP["RP2350B (HSTX HDMI + 4x Joybus PIO)"]
+  RP -->|"Mini-HDMI 480p"| TV["Display"]
 
-Hardware designs are licensed under CERN-OHL-S-2.0, software and firmware under MIT, and documentation under CC-BY-4.0. See [LICENSE](LICENSE) for the scope and [LICENSES/](LICENSES/) for the full texts.
+  PI["Raspberry Pi Zero 2 W"] -->|"SPI (4 controller slots)"| RP
+  RP -->|"FFC-2: Joybus P1-P4 (open-drain)"| WII
+
+  PI <-->|"USB mux (hardware interlock)"| HUB["USB2514B Hub"]
+  WII <-->|"USB mux (hardware interlock)"| HUB
+  HUB --> USB["Internal USB-A Storage"]
+  WII -->|"FFC-2: passive passthrough"| SD["microSD Slot"]
+```
+
+## Planned features (Rev A baseline)
+
+| Subsystem | Implementation | Status |
+| --- | --- | --- |
+| Power | USB-C PD 100 W target (20 V / 5 A, `STUSB4500`), 12 V / 5.1 V bucks (`TPS54560B`), 3.3 V LDO (`LDL1117S33R`) | Spec only; load budget unverified |
+| Video / Audio | Mini-HDMI 480p via `RP2350B` HSTX, digital YCbCr + I2S tap from `AVE-RVL` | Color-bar prototype code; AVE capture unimplemented |
+| Controllers | 4x emulated GameCube controller ports (Joybus) driven by Bluetooth pads via Pi Zero 2 W + SPI | Software/host-tested; P2/P3 motherboard pads unverified |
+| Networking | Pi Zero 2 W USB-Ethernet gadget with routed/NAT Wi-Fi forwarding | NAT helper exists; AX88772 compatibility unverified |
+| Storage | Internal USB-A (`USB2514B` hub), SFTP/Samba access when Wii is off | Safety policy host-tested; no GPIO/mux/SFTP service yet |
+| Misc | Native microSD passthrough, remote Power/Reset, SWD, PWM fan (`TMP102`) | Spec only |
+
+## Documentation
+
+- [docs/wii_mini_aio_spec.md](docs/wii_mini_aio_spec.md) — Full hardware specification and design guide (WIP)
+- [docs/hardware_interface_risks.md](docs/hardware_interface_risks.md) — Interface map, risk register, and validation gates
+- [TODO.md](TODO.md) — Tracked remaining work across hardware, firmware, software, and docs
+- [hardware/main-pcb/README.md](hardware/main-pcb/README.md) — Main PCB placeholder project and [bom.csv](hardware/main-pcb/bom.csv)
+- [hardware/qsb/README.md](hardware/qsb/README.md) — Proposed 4-port QSB and [joybus-four-port-map.csv](hardware/qsb/joybus-four-port-map.csv)
+- [firmware/rp2350/README.md](firmware/rp2350/README.md) — RP2350B firmware and host tests
+- [software/pi-zero/README.md](software/pi-zero/README.md) and [software/pi-zero/design.md](software/pi-zero/design.md) — Pi Zero 2 W software architecture and tests
 
 ## Repository layout
 
 ```
-docs/                Specifications, design notes, install guides
-hardware/main-pcb/   KiCad project for the AIO main board
-hardware/qsb/        KiCad project for the Quick Solder Board
-firmware/rp2350/     RP2350B firmware (HDMI, Joybus, PD/fan control)
-software/pi-zero/    Pi Zero 2 W services (Wi-Fi bridge, SFTP, Bluetooth)
+docs/                Specifications, risk register, design notes
+hardware/main-pcb/   KiCad project placeholder for the AIO main board
+hardware/qsb/        QSB documentation and proposed 4-port pin map
+firmware/rp2350/     RP2350B firmware (HSTX test, Joybus PIO, SPI protocol)
+software/pi-zero/    Pi Zero 2 W Python services, tools, and tests
 ```
 
 ## Tooling
 
 - KiCad 8 / 9
 - Pico SDK 2.x (RP2350)
+- Python 3.11+ / `uv` (Pi Zero 2 W software & tests)
 - Raspberry Pi OS Lite (Pi Zero 2 W)
+
+## Running host tests
+
+```sh
+python -m unittest discover -s software/pi-zero/tests -v
+
+cc -std=c11 -Wall -Wextra -Werror -pedantic \
+  -Ifirmware/rp2350/include \
+  firmware/rp2350/src/controller_protocol.c \
+  firmware/rp2350/src/joybus_report.c \
+  firmware/rp2350/src/joybus_wire.c \
+  firmware/rp2350/tests/test_controller_protocol.c \
+  -o /tmp/wii-controller-protocol-test
+/tmp/wii-controller-protocol-test
+```
+
+## Licensing
+
+Hardware designs are licensed under CERN-OHL-S-2.0, software and firmware under MIT, and documentation under CC-BY-4.0. See [LICENSE](LICENSE) for scope and [LICENSES/](LICENSES/) for full texts.
 
 ## Disclaimer
 
