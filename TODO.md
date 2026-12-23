@@ -11,8 +11,8 @@
 - [ ] Identify Joybus signals 1–4 on that revision. Ports 1 and 4 have documented pads; locate Ports 2 and 3 next to the GPU and verify every point with continuity testing. Do not assume coordinates from another revision are equivalent.
 - [ ] Review the proposed map in [`hardware/qsb/joybus-four-port-map.csv`](hardware/qsb/joybus-four-port-map.csv): GPIO28–31 -> ports 1–4; FFC-2 -> pins 13, 21, 22, and 14. Confirm there are no conflicts with the RP2350B, the flex cable, or other signals.
 - [ ] Select a 24-circuit FFC-2 connector, contact orientation, mating flex cable, and matching KiCad footprint; verify the updated `J7` placeholder in [`hardware/main-pcb/bom.csv`](hardware/main-pcb/bom.csv) once the MPN is chosen.
-- [ ] Capture the actual QSB schematic and PCB layout for all four routes, pull-ups, series resistors, ESD protection, grounds, and test points. `hardware/qsb/` currently contains documentation only.
-- [ ] Fabricate a test QSB first; measure continuity, shorts, logic levels, and open-drain behavior with a current-limited supply and logic analyzer before connecting it to a console.
+- [ ] Capture the actual split QSB schematics and layouts (`QSB-Video` for `FFC-1` and `QSB-IO` for `FFC-2`, targeting `RVO-CPU-01` first) including all four Joybus routes, pull-ups, series resistors, ESD protection, grounds, and test points. `hardware/qsb/` currently contains documentation only.
+- [ ] Fabricate test `QSB-Video` / `QSB-IO` boards first (after Stage 1–2 discrete-wire bench validation); measure continuity, shorts, USB 2.0 signal integrity on `FFC-2` (or evaluate a dedicated short twisted pair), logic levels, and open-drain behavior with a current-limited supply and logic analyzer before connecting them to a console.
 
 ## Main PCB and power
 
@@ -22,7 +22,7 @@
 - [ ] Create and validate the final Pico SDK board profile and compile the firmware with Pico SDK 2.x; the profile has not been compiled in this environment.
 - [ ] Calculate the simultaneous 12 V, 5.1 V, and 3.3 V power budget, losses, transients, and thermal margin; measure PD negotiation, ripple, startup, and inrush under real loads.
 - [ ] Complete and test the USB hub/mux state table: host exclusion, role-switch sequence, reset, back-power protection, and fault response. Also confirm that the physical power button cannot trigger an unsafe transition.
-- [ ] Confirm the supported Wii Mini revision and mechanical dimensions; verify alignment, connectors, cooling, HDMI clearance, fan fit, and button access before ordering production PCBs.
+- [ ] Confirm the supported Wii Mini revision and mechanical dimensions; verify alignment, connectors, cooling, HDMI clearance, fan fit, button access, and whether rear I/O ports fit on the main PCB or require a passive rear I/O daughterboard before ordering production PCBs.
 
 ## Stage 1 — Raspberry Pi Zero 2 W
 

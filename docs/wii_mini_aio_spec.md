@@ -233,7 +233,14 @@ Cross-check QSB coordinates against these verified community sources before orde
 
 *Critical Mechanical Note:* Verify whether your motherboard is `RVO-CPU-01` or `RVO-CPU-10`. Always print a 1:1 transparency overlay of the QSB Gerber and align it over your physical motherboard before fabrication. Desolder the original DC-IN barrel jack and solder the 18 AWG `12V_WII`/`GND` leads directly to its pads to preserve the factory input fuse.
 
-### 5.2 QSB Connector Pinout (`FFC-1` & `FFC-2`)
+### 5.2 Split QSB Architecture & Connector Pinout (`FFC-1` & `FFC-2`)
+
+Because the Wii Mini tap points (`AVE-RVL`, microSD, USB, Joybus P1–P4, and Power/Reset) span separated regions of the motherboard with tall passives and heatsink clearances in between, the production tap interface is split into two local QSBs targeting `RVO-CPU-01` first (`RVO-CPU-10` deferred to separate QSB variants):
+
+* **`QSB-Video` (`FFC-1`, 26-pin):** Local to `AVE-RVL` for 1.8V digital YCbCr and I2S.
+* **`QSB-IO` (`FFC-2`, 24-pin):** Local to microSD, USB, Joybus, and control signals. Keep `FFC-2` very short to preserve USB 2.0 High-Speed (90Ω differential) integrity; if cable length causes USB errors, route `WII_USB_DP`/`DM` over a dedicated short twisted pair instead of the FFC.
+
+During Stage 1–2 prototyping, use short bench wires and off-the-shelf breakouts rather than fabricating QSBs prematurely.
 
 **FFC-1 (26-Pin, 0.5 mm Pitch) — High-Speed Video & Audio Bus (1.8V Domain):**
 
@@ -326,21 +333,21 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
 * **Milestone 2C (AVE Video Capture & Genlock):** Connect a `74AVC16T245` breakout (1.8V $\to$ 3.3V) to capture digital YCbCr + I2S from `AVE-RVL`. **Key decision resolved here:** Confirm whether `CLOCK_GPIN0` Genlock holds rock-solid HDMI sync or if populating the `Si5351A` clock generator is required.
 
-### Stage 3: QSB Layout, 1:1 Fit Check & Low-Cost 2-Layer Fabrication
+### Stage 3: Split QSB Layout (`RVO-CPU-01`), 1:1 Fit Check & Low-Cost 2-Layer Fabrication
 
 *Validate all mechanical tolerances against the Wii Mini before ordering the main 4-layer PCBA.*
 
-1. **1:1 Paper/Transparency Check:** Route the 2-layer, 0.8 mm QSB in KiCad, print at 1:1 scale on paper or acetate, and verify alignment over every castellated pad (`AVE-RVL`, microSD, USB, GC Ports 1–4 once P2/P3 are located, Power/Reset).
+1. **1:1 Paper/Transparency Check:** Route the 2-layer, 0.8 mm (or FPC flex) `QSB-Video` and `QSB-IO` boards in KiCad for `RVO-CPU-01`, print at 1:1 scale on paper or acetate, and verify alignment over every castellated pad (`AVE-RVL`, microSD, USB, GC Ports 1–4 once P2/P3 are located, Power/Reset).
 
-2. **Fabricate & Solder QSB:** Order only the QSB (low cost), solder it flush to the motherboard, and verify continuity to the `FFC-1` and `FFC-2` connectors.
+2. **Fabricate & Solder QSBs:** Order only `QSB-Video` and `QSB-IO` (low cost), solder them flush to the motherboard, and verify continuity to `FFC-1` and `FFC-2`.
 
-3. **Live Console Bench Test:** Using FFC-to-pin breakouts on the bench, verify passive microSD, Reset button, GC Ports 1 & 4 (plus P2/P3 once verified by continuity), and your Stage 2 Pico 2 HDMI pipeline on the live console.
+3. **Live Console Bench Test:** Using FFC-to-pin breakouts on the bench, verify passive microSD, Reset button, GC Ports 1 & 4 (plus P2/P3 once verified by continuity), USB 2.0 integrity, and your Stage 2 Pico 2 HDMI pipeline on the live console.
 
 ### Stage 4: Main 4-Layer AIO PCB Layout & Turnkey PCBA Order
 
-1. **Schematic Capture:** Capture Sheets 1–4 in KiCad following Section 4.
+1. **Schematic Capture:** Capture Sheets 1–4 in KiCad following Section 4. Keep the main board revision-agnostic (interfacing only via `FFC-1` and `FFC-2`). If Stage 0 mechanical measurements show rear enclosure cutouts (USB-C, Mini-HDMI, external USB-A, microSD) do not align on the same plane as the main board, break those rear ports out to a small passive rear I/O daughterboard.
 
-2. **4-Layer Layout:** Enforce the `JLC04161H-7628` stackup (unbroken L2 GND), 100Ω HDMI / 90Ω USB impedance, and include `R_ISO1`/`R_ISO2` (0Ω jumpers) for safe bring-up.
+2. **4-Layer Layout:** Enforce the `JLC04161H-7628` stackup (unbroken L2 GND), 100Ω HDMI / 90Ω USB impedance, and include 0Ω rail isolation jumpers (`R_ISO1`/`R_ISO2` on 12V/5.1V plus isolation jumpers on `3V3_LOG` and subsystem branches) for safe staged bring-up.
 
 3. **Factory SMT Assembly (PCBA):** Order turnkey assembly for all QFNs (`RP2350B`, `STUSB4500`, `USB2514B`, `TS3USB221`, `TPS54560B`) and fine-pitch passives.
 
