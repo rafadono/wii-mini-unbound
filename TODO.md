@@ -2,6 +2,8 @@
 
 > **Status: Work in Progress (WIP).**
 > The software bridge supports four Bluetooth controllers and a proposed four-line Joybus map exists. Hardware remains in the design phase: there are no captured schematics, no PCB layout, and no verification on a real Wii Mini console. Do not fabricate or solder based solely on assignments in this repository.
+>
+> **Community contributions welcome:** Because official Nintendo schematics are not publicly available, high-resolution scale-referenced photos of different Wii Mini motherboard revisions (`RVO-CPU-01`, `RVO-CPU-10`, etc.), continuity measurements, KiCad help, and bench test reports are especially appreciated via issues or pull requests.
 
 ## Hardware blockers
 

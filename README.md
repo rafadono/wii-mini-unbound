@@ -89,6 +89,19 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic \
 /tmp/wii-controller-protocol-test
 ```
 
+## Contributing and community help wanted
+
+Community contributions are strongly encouraged. This is an open-source hardware and software effort, and help from hardware engineers, console modders, firmware developers, and testers is welcome to improve and complete the project.
+
+Because official Nintendo schematics for the Wii Mini are not publicly available, community-sourced reference material is especially valuable:
+
+- **High-resolution motherboard photos:** Top and bottom photos of different Wii Mini revisions (`RVO-CPU-01`, `RVO-CPU-10`, or any other revision) taken flat/orthogonally with a ruler or caliper in frame for 1:1 scale calibration.
+- **Continuity and pad measurements:** Verified trace continuity maps, especially for GameCube Joybus Ports 2 and 3 next to the GPU, plus `AVE-RVL` and connector pin-1 orientations.
+- **KiCad design and review:** Schematic capture, footprint verification, 4-layer PCB layout, ERC/DRC checks, and power/thermal budget review.
+- **Bench testing:** Empirical validation of USB-Ethernet `AX88772` gadget compatibility on a real Wii Mini, RP2350B Pico SDK builds, logic-analyzer Joybus captures, and AVE video/audio capture.
+
+Open an issue or pull request with measurements, photos, or improvements. Clearly label what was measured on real hardware versus proposed from documentation.
+
 ## Licensing
 
 Hardware designs are licensed under CERN-OHL-S-2.0, software and firmware under MIT, and documentation under CC-BY-4.0. See [LICENSE](LICENSE) for scope and [LICENSES/](LICENSES/) for full texts.

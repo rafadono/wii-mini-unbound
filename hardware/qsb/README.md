@@ -12,6 +12,8 @@ The AIO main PCB (`hardware/main-pcb/`) is revision-agnostic because it connects
 - **Primary target (`RVO-CPU-01`):** Most common and best-documented revision; the first QSB schematic and layout will target `RVO-CPU-01`.
 - **Deferred variant (`RVO-CPU-10`):** Not yet supported. Supporting `RVO-CPU-10` only requires a separate QSB variant once a real `RVO-CPU-10` motherboard is inspected, photographed at 1:1 scale, and continuity-mapped.
 
+Because official Nintendo schematics are not publicly available, community-contributed high-resolution top/bottom photos (with a ruler for scale) and continuity measurements for both `RVO-CPU-01` and `RVO-CPU-10` are strongly welcomed.
+
 ## Four-port revision
 
 The planned FFC-2 interface changes from 20 to 24 circuits at 0.5 mm pitch.
