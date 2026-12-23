@@ -17,6 +17,10 @@ Open-source All-in-One hardware mod for the Nintendo Wii Mini (`RVO-CPU-01`): a 
 
 Full specification: [docs/wii_mini_aio_spec.md](docs/wii_mini_aio_spec.md)
 
+## Licensing
+
+Hardware designs are licensed under CERN-OHL-S-2.0, software and firmware under MIT, and documentation under CC-BY-4.0. See [LICENSE](LICENSE) for the scope and [LICENSES/](LICENSES/) for the full texts.
+
 ## Repository layout
 
 ```

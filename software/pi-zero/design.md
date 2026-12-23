@@ -1,0 +1,87 @@
+# Pi Zero 2 W Software Design
+
+Status: initial design; implementation is gated on the hardware and protocol checks below.
+
+## Scope and goals
+
+The Pi Zero 2 W provides the Wii Mini's network connection, safe access to internal USB storage while the console is off, Bluetooth controller input for the RP2350B, and system-level control/telemetry for the final board.
+
+The software is developed in the order required by the project roadmap: prove the independent Pi services in Stage 1, define and validate the Pi-to-RP2350B controller link during Stage 2, then add hardware-dependent services for Stage 5 integration. Stages 0, 3, and 4 are physical inspection and PCB milestones; software integration must not assume their signals or wiring until verified.
+
+Console softmod, system-menu, and NAND operations are outside this software scope. They must not be automated by Pi services.
+
+## Proposed service boundaries
+
+| Component | Responsibility | First stage |
+| --- | --- | --- |
+| Network setup | Configure USB Ethernet gadget mode and bridge/routing to onboard Wi-Fi; report link and connectivity state | 1 |
+| Storage access | Mount the USB drive only in the approved mode; provide SFTP and optionally Samba; safely unmount before any USB role change | 1 |
+| Controller bridge | Receive supported Bluetooth controller state and forward bounded, timestamped packets over SPI to the RP2350B | 2 |
+| Board control | Read Wii power sense, request USB role changes, and operate remote power/reset outputs | 5 |
+| Thermal control | Read TMP102, drive fan PWM, and report tachometer/temperature faults | 5 |
+| Diagnostics | Expose service health and structured logs without requiring writable root storage | 1 |
+
+Use separate, narrowly privileged `systemd` services where practical. Keep hardware access behind small interfaces so Stage 1 can be tested without the custom PCB. Configuration should be declarative, validated at startup, and stored separately from the read-only operating-system image.
+
+## Safety and operating rules
+
+- Treat the hardware USB-mux interlock as authoritative. Software may request a role change but must never assume it can override the interlock or that a request succeeded.
+- Before a storage or USB-role transition, stop file sharing, sync, and cleanly unmount the drive. If unmount fails, refuse the transition and report the reason.
+- Default to a non-switching, non-actuating state when a signal is missing, invalid, or stale. Never toggle power/reset or switch USB roles as a recovery side effect.
+- Keep the root filesystem read-only with a volatile overlay where supported. Persistent writes are limited to explicitly selected configuration, logs/diagnostics, and user storage.
+- Require authenticated SSH/SFTP access. Do not expose Samba beyond the intended trusted network; document that network boundary before enabling it.
+- Supervise each service with `systemd`; use bounded retries, explicit health reporting, and logs that remain useful after reboot.
+
+## Staged implementation and exit gates
+
+### Stage 1 — independent Pi networking and storage
+
+1. Select and document the Raspberry Pi OS Lite image, kernel, and supported USB gadget configuration.
+2. Bring up Wi-Fi and the USB Ethernet gadget as separate, observable functions; configure the intended bridge or routing and verify connectivity from the Wii Mini.
+3. Configure the read-only root filesystem and verify that reboot and power loss do not corrupt the base image.
+4. Validate USB-drive detection, filesystem support, safe mount/unmount, SFTP transfer, and optional Samba transfer through a standard hub.
+5. Add service health checks and a recovery path that does not require writable root storage.
+
+**Exit gate:** the console sees a working network connection through the Pi, file transfers complete and verify correctly, and the Pi can reboot repeatedly with its root filesystem protected.
+
+**Open compatibility check:** the specification calls for AX88772 emulation. Confirm that the Wii Mini's installed driver accepts a Pi USB-gadget implementation; a generic CDC-ECM/RNDIS gadget is not evidence of AX88772 compatibility. If it does not, choose a supported alternative before integrating this into the console.
+
+### Stage 2 — Bluetooth-to-SPI controller bridge
+
+1. Define the SPI electrical mapping, voltage levels, bus ownership, chip-select behavior, and reset/recovery behavior with the RP2350B firmware.
+2. Specify a versioned packet format with sequence number, timestamp, controller identity, button state, stick/trigger values, and validity flags.
+3. Implement Bluetooth pairing/input separately from SPI transport; reject malformed or stale state and bound queue depth so old controller input cannot accumulate.
+4. Measure end-to-end latency and packet loss on a bench setup; confirm Joybus timing remains the RP2350B firmware's responsibility.
+
+**Exit gate:** packet format and pinout are agreed with firmware, controller state is stable over SPI, and measured latency/loss meet targets that are set before implementation.
+
+### Stage 5 — board integration and control
+
+1. Add TMP102 temperature reads at the documented I2C address and a configurable, bounded fan curve with a safe full-speed response to sensor failure.
+2. Read Wii power sense and make USB-role changes only when the hardware permits them; ensure storage is cleanly unmounted before requesting host mode.
+3. Add guarded remote power/reset controls and test them only after the actual board pin mapping and electrical behavior are confirmed.
+4. Add tachometer monitoring, USB hub reset, and SWD/OpenOCD support only after their wiring and operational requirements are validated.
+
+**Exit gate:** integrated services pass power-on/off, missing-sensor, failed-unmount, stale-signal, and repeated USB-role-transition tests without unsafe switching or data loss.
+
+## Interfaces to confirm before implementation
+
+| Interface | In the specification | Still to confirm |
+| --- | --- | --- |
+| Pi USB network | USB gadget emulating AX88772, bridged to Wi-Fi | Wii driver compatibility, gadget descriptors/kernel support, addressing and bridge behavior |
+| Internal USB drive | USB mux selects console or Pi access; Pi provides SFTP/Samba | Pi USB host/device wiring and role sequence; filesystem and mount policy |
+| Pi ↔ RP2350B | RP GPIO32–35 are identified as SPI0; Pi carries Bluetooth state | Pi-side pin mapping, signal levels, SPI mode/clock, framing, timeouts, reset and recovery |
+| Power/reset | Pi GPIO5/6 drive optocoupler inputs | Confirmed Pi header mapping, polarity, pulse duration, and safe behavior |
+| Thermal/fan | TMP102 at I2C address `0x48`; tach GPIO23; PWM GPIO18 | Pi header mapping, sensor placement, fan curve thresholds, tach units and fault thresholds |
+| USB hub/mux | Hub reset is connected to `PI_GPIO27`; hardware interlock controls mux select | Pi-side mux request mapping and observable mux/drive state |
+
+These are specification-level assignments, not verified board pin mappings. Freeze them against the schematic and the assembled hardware before enabling GPIO control.
+
+## Verification strategy
+
+- Unit tests: configuration validation, packet encode/decode, stale-data handling, fan-curve boundaries, and state-machine transitions.
+- Service tests: clean start/stop, restart after failure, read-only-root operation, and useful diagnostics when hardware is absent.
+- Bench tests: USB gadget recognition, Wi-Fi forwarding, storage integrity, SPI timing/latency, sensor failure behavior, and safe mux sequencing.
+- Integration tests: repeat Stage 5 power and role transitions, verify no simultaneous host ownership, and confirm storage remains consistent after interruption.
+
+Do not treat a successful generic gadget test, mocked GPIO test, or unit test as proof of compatibility with the Wii Mini or the final PCB.

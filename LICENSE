@@ -1,0 +1,11 @@
+# Licensing
+
+Unless a file or directory contains a different notice, original project material is licensed by its location:
+
+- `hardware/` — CERN Open Hardware Licence Version 2 - Strongly Reciprocal (`CERN-OHL-S-2.0`).
+- `software/` and `firmware/` — MIT License (`MIT`).
+- `docs/`, repository-level documentation, and other original files not covered above — Creative Commons Attribution 4.0 International (`CC-BY-4.0`).
+
+The license texts and official terms references are in [`LICENSES/`](LICENSES/). Keep applicable copyright and license notices with copies or modified versions. Third-party components, trademarks, and materials identified with their own notices are not relicensed by this project.
+
+Copyright (c) 2026 Wii Mini Unbound contributors.
