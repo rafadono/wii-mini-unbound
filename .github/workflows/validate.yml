@@ -1,0 +1,47 @@
+name: Validate project
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pi-zero-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Pi Zero diagnostics and project-data tests
+        run: python -m unittest discover -s software/pi-zero/tests -v
+
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Lint Markdown
+        run: npx --yes markdownlint-cli2@0.18.1 "**/*.md"
+
+  kicad:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiCad CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y kicad
+      - name: Run schematic ERC
+        run: kicad-cli sch erc --exit-code-violations hardware/main-pcb/main-pcb.kicad_sch
+      - name: Run PCB DRC when a board exists
+        run: |
+          if [ -f hardware/main-pcb/main-pcb.kicad_pcb ]; then
+            kicad-cli pcb drc --exit-code-violations hardware/main-pcb/main-pcb.kicad_pcb
+          else
+            echo "No PCB layout exists yet; DRC is deferred."
+          fi

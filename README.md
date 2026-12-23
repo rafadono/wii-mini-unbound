@@ -8,14 +8,16 @@ Open-source All-in-One hardware mod for the Nintendo Wii Mini (`RVO-CPU-01`): a 
 
 | Subsystem | Implementation |
 | --- | --- |
-| Power | USB-C PD 65 W (`STUSB4500`), 12 V / 5.1 V bucks (`TPS54560B`), 3.3 V LDO |
+| Power | USB-C PD 100 W target (20 V / 5 A, `STUSB4500`), 12 V / 5.1 V bucks (`TPS54560B`), 3.3 V LDO |
 | Video / Audio | Mini-HDMI 480p via `RP2350B` HSTX, digital YCbCr + I2S tap from `AVE-RVL` |
 | Controllers | 2x GameCube ports (1 and 4, Joybus) + Bluetooth controllers via Pi Zero 2 W |
-| Networking | Pi Zero 2 W as USB-Ethernet gadget bridged to Wi-Fi |
+| Networking | Pi Zero 2 W USB-Ethernet gadget with Wi-Fi forwarding; AX88772 and bridge compatibility are unverified |
 | Storage | Internal USB-A (hub `USB2514B`), SFTP/Samba access when the Wii is off |
 | Misc | Native microSD passthrough, remote Power/Reset, SWD, PWM fan control |
 
 Full specification: [docs/wii_mini_aio_spec.md](docs/wii_mini_aio_spec.md)
+
+Hardware planning: [interface risks and validation gates](docs/hardware_interface_risks.md) · [preliminary main-board BOM](hardware/main-pcb/bom.csv)
 
 ## Licensing
 

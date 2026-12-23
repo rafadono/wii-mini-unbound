@@ -12,13 +12,13 @@ This document defines the complete, streamlined electrical, mechanical, thermal,
 
 ### Included Subsystems (Streamlined Rev A Baseline)
 
-1. **Unified USB-C Power Delivery (65W / 20V 3.25A required):** Autonomous PD negotiation (`STUSB4500`) feeding **two identical single-chip synchronous Buck converters** (`TPS54560BDDAR`: 12V/5A for the Wii Mini and 5.1V/5A for peripherals) plus a low-noise 3.3V LDO (`LDL1117S33R`).
+1. **Unified USB-C Power Delivery (100W / 20V 5A design target):** Autonomous PD negotiation (`STUSB4500`) feeding **two identical single-chip buck converters** (`TPS54560BDDAR`: 12V/5A for the Wii Mini and 5.1V/5A for peripherals) plus a low-noise 3.3V LDO (`LDL1117S33R`). Use a 5A-rated electronically marked USB-C cable. The source rating is a design target, not proof that both output rails can sustain their maxima simultaneously; verify conversion losses, load budget, thermal limits, and transient margin.
 
 2. **Digital Video & Audio (Mini-HDMI 480p):** `RP2350B` capturing 1.8V digital YCbCr + I2S from the `AVE-RVL` encoder and outputting native TMDS via the hardware `HSTX` peripheral.
 
 3. **2x GameCube Controller Ports (Ports 1 & 4 — Joybus):** `Raspberry Pi Zero 2 W` handling Bluetooth Classic/BLE controllers (DualSense, Switch Pro, Xbox) and forwarding low-latency state packets over SPI to `RP2350B` PIO state machines, tapped exclusively from the safe, factory-protected Port 1 & 4 motherboard test pads.
 
-4. **Wi-Fi Networking (No Original Broadcom Module):** `Raspberry Pi Zero 2 W` operating in USB Gadget mode emulating an `ASIX AX88772` USB-Ethernet adapter, bridged to its onboard Wi-Fi.
+4. **Wi-Fi Networking (No Original Broadcom Module):** `Raspberry Pi Zero 2 W` operating in USB Gadget mode intended to emulate an `ASIX AX88772` USB-Ethernet adapter. Target-driver compatibility and the Wi-Fi forwarding mode (routing/NAT or a verified layer-2 bridge) are open Stage 1 validation items.
 
 5. **Internal Low-Profile USB Storage & Dual-Role SFTP Switching:** 4-port High-Speed USB 2.0 Hub (`USB2514B`) with an internal USB-A port (for a high-speed low-profile 256GB/512GB USB flash drive, e.g., Samsung FIT Plus) + dual `TS3USB221` multiplexers allowing the Pi to mount the internal drive over Wi-Fi (Samba/SFTP) when the Wii is powered off.
 
@@ -292,7 +292,7 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
 3. **Mechanical Volume Check:** Temporarily remove the DVD optical drive to inspect available clearance for the AIO PCB, Noctua 40 mm fan, and rear I/O cutouts (USB-C, Mini-HDMI, microSD).
 
-### Stage 1: Softmod, 480p Enable & Pi Zero 2 W Wi-Fi Bridge (Easiest / Fastest Wins)
+### Stage 1: Softmod, 480p Enable & Pi Zero 2 W Wi-Fi Networking Proof (Easiest / Fastest Wins)
 
 *No soldering required; prepares the console for 480p video testing and validates the Linux networking stack.*
 
@@ -306,7 +306,7 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
    * Switch video output to **480p (EDTV/HDTV)** in System Settings.
 
-3. **Validate Wi-Fi Emulation:** Configure the Pi Zero 2 W USB Gadget (`AX88772`) bridged to onboard Wi-Fi, plug into the Wii Mini's rear USB port, and verify internet connectivity.
+3. **Validate Wi-Fi Networking:** Configure a Pi USB Ethernet gadget and verify the Wii Mini's driver recognizes it and transfers data. Do not treat generic CDC-ECM/RNDIS enumeration as AX88772 compatibility. Start with routed/NAT forwarding to Wi-Fi; use a transparent bridge only after verifying the Pi Wi-Fi client and access point support it.
 
 4. **Validate Read-Only OS & SFTP:** Configure Linux rootfs in read-only mode (`overlayfs`) and test mounting a USB flash drive via a standard hub to transfer games over Samba/SFTP.
 
@@ -342,7 +342,7 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 
 1. **Cold Check:** Inspect factory PCBA under magnification; verify zero shorts on all rails with `R_ISO1` and `R_ISO2` removed.
 
-2. **Power Validation:** Connect a **65W (20V) USB-C PD charger**. Verify `VBUS_SW = 20V`, `12V_WII = 12.0V`, `5V1_SYS = 5.1V`, and `3V3_LOG = 3.3V` ($< 50\ \text{mV}_{pp}$ ripple under load), then close `R_ISO1`/`R_ISO2`.
+2. **Power Validation:** Connect a **100W (20V / 5A) USB-C PD source** using a 5A-rated electronically marked cable. Verify `VBUS_SW = 20V`, `12V_WII = 12.0V`, `5V1_SYS = 5.1V`, and `3V3_LOG = 3.3V` ($< 50\ \text{mV}_{pp}$ ripple under load), then close `R_ISO1`/`R_ISO2`. Test the rails against the documented simultaneous-load budget; do not assume both converter maximum currents are available continuously.
 
 3. **USB & SWD Bring-Up:** Verify `USB2514B` + internal USB drive (`J3`) in Console Mode (`SEL=0`) and Pi Host Mode (`SEL=1`). Flash the validated Stage 2 firmware to `RP2350B` from the Pi Zero 2 W via SWD/OpenOCD.
 
@@ -353,7 +353,7 @@ To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified
 | Stage | Focus | Cost / Risk | Key Milestone Unlocked | 
 | ----- | ----- | ----- | ----- | 
 | **Stage 0 (Immediate)** | Open Wii Mini, verify revision, take ruler photos | \$0 / None | Prevents designing for the wrong board revision | 
-| **Stage 1 (Easiest)** | Pi Zero 2 W: BlueBomb + `nowifi` + 480p + `AX88772` Wi-Fi | Low / Very Low | Softmodded 480p console with working Wi-Fi | 
+| **Stage 1 (Easiest)** | Pi Zero 2 W: console setup + 480p + USB gadget/Wi-Fi compatibility proof | Low / Very Low | Softmodded 480p console with verified network connectivity |
 | **Stage 2 (Critical)** | Pico 2 bench: HSTX HDMI $\to$ Joybus SPI $\to$ AVE capture | Low / High Value | De-risks custom firmware before PCB spend | 
 | **Stage 3 (Mechanical)** | Design, 1:1 print check, and fab 2-layer QSB only | Low / Medium | Proves physical/electrical interface to Wii Mini | 
 | **Stage 4 (Main PCB)** | KiCad 4-layer AIO PCB + turnkey factory PCBA | Medium-High / Controlled | Production-grade SMT hardware | 
