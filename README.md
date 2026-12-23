@@ -5,6 +5,14 @@
 
 Open-source All-in-One hardware mod concept for the Nintendo Wii Mini (`RVO-CPU-01`): a planned 4-layer KiCad PCB featuring USB-C PD, RP2350B HSTX HDMI, 4-port emulated GameCube Joybus (Bluetooth controllers), Pi Zero 2 W Wi-Fi/SFTP, internal USB storage, and native microSD passthrough.
 
+## Motivation
+
+The Wii Mini is Nintendo's most stripped-down Wii revision—shipped without Wi-Fi, SD slot, GameCube ports, or component video—yet its core silicon still supports almost all of those capabilities. **Wii Mini Unbound** exists to:
+
+- **Modernize and improve the hardware:** Replace the bulky power brick, composite-only output, and missing I/O with USB-C PD, digital Mini-HDMI, wireless 4-player GameCube controller support, Wi-Fi/SFTP storage access, and quiet active cooling in a clean, open-source package.
+- **Build in stages of increasing complexity:** Rather than requiring an all-or-nothing jump into micro-soldering and 4-layer PCB design, the project is intentionally broken into independent stages—from Pi Zero software and benchtop RP2350 prototyping up to QSB reverse-engineering and full AIO board integration—so anyone can learn, test, or contribute at their own level.
+- **Have fun building open hardware:** Above all, this is a passion project for retro-gaming and embedded engineering—exploring what can be done when a community documents, experiments, and pushes neglected console hardware further just because it is fun to build.
+
 ## Current status
 
 | Area | Status | Notes |
