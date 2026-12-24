@@ -80,10 +80,6 @@ Start only after Phase 2 H1 passes and the Phase 1 measurements are in.
 
 ## Documentation and release readiness
 
-- [x] Align root `README.md` and `software/pi-zero/design.md` with the four-port Bluetooth plan and WIP status.
-- [x] Update all documentation to spec revision 3.0 (Rev A without the Pi).
-- [x] Spec revision 3.1: online-play network gate, HDMI feasibility first, ports 1/4 baseline; living reference consolidated in `docs/architecture.md`.
-- [x] Reorganize the project into Phase 1 (existing mods), Phase 2 (open HDMI mod), Phase 3 (optional all-in-one).
 - [ ] Synchronize the specification, BOM, and pin maps with measured schematics; clearly distinguish verified items from proposed ones.
 - [ ] Publish assembly instructions, revision-specific pinouts, acceptance tests, fabrication outputs, and safety warnings once tests are complete. Include BlueRetro attribution and the release used.
 

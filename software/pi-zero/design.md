@@ -47,8 +47,6 @@ Use separate, narrowly privileged `systemd` services where practical. Keep hardw
 
 **Implemented core (host-tested only):** `storage_policy.py` contains model-agnostic fail-closed decisions, and `storage_coordinator.py` orders mode requests and drive operations through injected adapters. It does not configure Linux mounts or operate GPIO. The power-on authorization rule is not connected to a physical or software power-control adapter.
 
-**Network proof support:** `tools/stage1_network.py` can preview or explicitly apply a NetworkManager shared-mode profile, which provides routed/NAT forwarding while retaining Wi-Fi as the Pi default route. The setup does not configure a USB gadget function and does not establish Wii compatibility.
-
 **Exit gate:** the console sees a working network connection through the Pi, file transfers complete and verify correctly, and the Pi can reboot repeatedly with its root filesystem protected.
 
 **Open compatibility check:** the specification calls for AX88772 emulation. Confirm that the Wii Mini's installed driver accepts a Pi USB-gadget implementation; a generic CDC-ECM/RNDIS gadget is not evidence of AX88772 compatibility. If it does not, choose a supported alternative before integrating this into the console. The Pi gadget must not be presented as compatible until tested on the target Wii.

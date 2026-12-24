@@ -1,7 +1,7 @@
 services:
   controller-bridge:
     build:
-      context: ./software/pi-zero
+      context: .
       dockerfile: Dockerfile
     image: wii-mini-unbound/pi-zero-controller:local
     restart: unless-stopped
