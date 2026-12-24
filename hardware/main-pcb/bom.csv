@@ -2,23 +2,18 @@ Designator,MPN,Package,Qty,Function,KiCad footprint,Alternate MPN,Source,Status
 U1,STUSB4500QTR,QFN-24,1,Autonomous USB-C PD controller,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 Q1,SI7115DN-T1-GE3,PowerPAK 1212-8,1,Back-to-back PMOS VBUS load switch,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 Q2,SI7115DN-T1-GE3,PowerPAK 1212-8,1,Back-to-back PMOS VBUS load switch,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-U2,TPS54560BDDAR,HSOIC-8 PowerPAD,1,12 V 5 A buck converter,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-U3,TPS54560BDDAR,HSOIC-8 PowerPAD,1,5.1 V 5 A buck converter,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+U2,TPS54560BDDAR,HSOIC-8 PowerPAD,1,12 V buck converter (5 A part; ~2 A expected load),TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+U3,TPS54560BDDAR,HSOIC-8 PowerPAD,1,5.1 V buck converter (5 A part; ~3 A worst-case load),TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U5,LDL1117S33R,SOT-223,1,3.3 V logic LDO,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U6,TPS2553DBVR,SOT-23-6,1,External USB-A current-limit switch,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U7,USB2514B-AEZC,SQFN-36,1,Four-port USB 2.0 hub,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-U8,TS3USB221RSER,UQFN-10,1,USB 2.0 mux,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-U9,TS3USB221RSER,UQFN-10,1,USB 2.0 mux,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-U12,RP2350B,QFN-80 0.4 mm pitch,1,HDMI HSTX and GameCube Joybus MCU,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+U12,RP2350B,QFN-80 0.4 mm pitch,1,"AVE capture, HDMI HSTX, and fan/PD/hub housekeeping MCU",TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U13,W25Q128JVSIQ,SOIC-8,1,RP2350B QSPI flash,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U14,SN74AVC16T245DGGR,TSSOP-48,1,1.8 V to 3.3 V level translator,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U15,SI5351A-B-GT,MSOP-10,1,Optional genlock clock generator,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U16A,TPD4E05U06DQAR,USON-10,1,HDMI ESD protection,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U16B,TPD4E05U06DQAR,USON-10,1,HDMI ESD protection,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 U17,TMP102AIDRLR,SOT-563,1,I2C temperature sensor,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-U18,"TLP291-4(GB,E)",SO-16,1,Power and reset optocoupler,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-U19,SN74LVC1G08DBVR,SOT-23-5,1,USB mux hardware interlock,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
-MOD1,Raspberry Pi Zero 2 W,Module,1,Wi-Fi Bluetooth and Linux services,N/A,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 FAN1,Noctua NF-A4x10 5V PWM,40 x 40 x 10 mm,1,5 V PWM fan,N/A,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 J1,USB4105-GF-A,SMD 16-pin,1,USB-C receptacle,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 J2,0474320001,SMD 19-pin,1,Mini-HDMI Type C receptacle,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
@@ -27,3 +22,30 @@ J5,67329-8000,USB-A female,1,External USB connector,TBD,TBD,docs/wii_mini_aio_sp
 J4,104031-0811,SMD push-push,1,Right-angle microSD slot,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 J6,0541042631,FFC 26-pin 0.5 mm,1,FFC connector to QSB,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
 J7,TBD,FFC 24-pin 0.5 mm,1,FFC-2 connector to QSB (revised from 20-pin; confirm MPN and contact side),TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+D6,SMBJ22A,SMB,1,VBUS_RAW TVS surge protection,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+D7,BAT54C,SOT-23,1,POWER_OK2/3 diode OR to PD_PWR_GOOD,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+D_SW1,B540C-13-F,SMC,1,12 V buck catch diode (40 V / 5 A Schottky),TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+D_SW2,B540C-13-F,SMC,1,5.1 V buck catch diode (40 V / 5 A Schottky),TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+L1,TBD (10 uH; Isat >= 7.5 A),TBD,1,12 V buck inductor,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+L2,TBD (6.8 uH; Isat >= 7.5 A),TBD,1,5.1 V buck inductor,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+L3,TBD (3.3 uH; Isat >= 800 mA),TBD,1,RP2350B core regulator inductor,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+Y1,TBD (12.000 MHz; +/-20 ppm; 15 pF),TBD,1,RP2350B crystal,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+Y2,TBD (24.000 MHz; 18 pF),TBD,1,USB2514B crystal,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+Q8,BSS138,SOT-23,1,HDMI DDC SDA level shifter,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+Q9,BSS138,SOT-23,1,HDMI DDC SCL level shifter,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+Q10,BSS138,SOT-23,1,Fan PWM open-drain driver (inverting),TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+U22,USBLC6-2SC6,SOT-23-6,1,USB-C CC ESD,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+U23,USBLC6-2SC6,SOT-23-6,1,External USB-A J5 ESD,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+U24,USBLC6-4SC6,SOT-23-6,1,microSD ESD,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+U25,USBLC6-4SC6,SOT-23-6,1,Joybus P1-P4 ESD (ESP32 BlueRetro lines),TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+F1,TBD (PTC 0.1 A hold; >= 6 V),0805,1,HDMI pin 18 +5 V supply protection,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+D8,BAT54,SOD-323,1,HDMI pin 18 reverse-current block,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+J9,TBD,USB-A or 4-pin header,1,Hub DN4 network port for a real AX88772-family adapter,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+U26,PCM5102APWR,TSSOP-20,1,DNP audio fallback I2S DAC until HDMI audio is proven,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+J8,TBD,3.5 mm TRS,1,DNP audio fallback jack,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+MOD2,ESP32-WROOM-32UE (4 MB+ flash),Module,1,BlueRetro Bluetooth-to-Joybus controller module (original ESP32 for Bluetooth Classic),TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+ANT1,TBD (2.4 GHz U.FL antenna),Flex or stick antenna,1,ESP32 antenna near a vent,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+U27,AP2112K-3.3TRG1,SOT-23-5,1,3V3_BT LDO for the ESP32 enabled by WII_3V3_SENSE,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+J10,TBD,2x5 1.27 mm,1,RP2350B SWD header,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+J11,TBD,2x8 2.54 mm,1,DNP expansion header for the optional Stage 6 Pi add-on,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only
+J13,TBD,1x6 2.54 mm,1,ESP32 UART programming header,TBD,TBD,docs/wii_mini_aio_spec.md section 6,Specification only

@@ -8,4 +8,14 @@ Unless a file or directory contains a different notice, original project materia
 
 The license texts and official terms references are in [`LICENSES/`](LICENSES/). `LICENSES/BSD-3-Clause.txt` is a third-party notice retained for Raspberry Pi `pico-examples` code adapted in `firmware/rp2350/src/hstx_colorbar.c`. Keep applicable copyright and license notices with copies or modified versions. Third-party components, trademarks, and materials identified with their own notices are not relicensed by this project.
 
+## External projects used but not included
+
+The design relies on these projects, which are not part of this repository and keep their own licenses:
+
+- **BlueRetro** (Apache License 2.0): firmware flashed onto the ESP32 module (`MOD2`) to drive the GameCube controller ports. Its build includes Espressif's ESP-IDF and closed radio libraries under their own terms. This repository does not contain BlueRetro code or binaries. Anyone who redistributes a BlueRetro binary (for example, a pre-flashed board or a release package) must include BlueRetro's license and any `NOTICE` file, and state which release was used.
+- **picoAVE** (GPL-3.0): used as a technical reference for the Wii video tap. No picoAVE code is included. If any of it is adapted, the affected firmware files must be licensed GPL-3.0 instead of MIT and marked as such here.
+- **Homebrew software run on the console** (for example, BlueBomb, Ethernet Enabler, the Wiini SD patcher, ftpii, USB Loader GX, Nintendont): used as tools under their own licenses; not distributed here.
+
+Off-the-shelf modules and parts named in the hardware design (such as the ESP32 module, the AX88772 adapter, and the Pi Zero 2 W for the optional Stage 6) are used as available components. Their internal designs and firmware are not covered by `CERN-OHL-S-2.0`.
+
 Copyright (c) 2026 Wii Mini Unbound contributors.

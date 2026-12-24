@@ -1,5 +1,5 @@
-Port,RP2350B_GPIO,RP2350_slot,FFC2_pin,Wii_Mini_source,Status
-1,28,0,13,Factory test pad,Continuity must be checked on target board
-2,29,1,21,GPU-adjacent controller line,Exact pad and continuity not verified
-3,30,2,22,GPU-adjacent controller line,Exact pad and continuity not verified
-4,31,3,14,Factory test pad,Continuity must be checked on target board
+Port,Rev_A_driver,Fallback_RP2350B_GPIO,FFC2_pin,Wii_Mini_source,Rev_A_scope,Status
+1,ESP32 BlueRetro GPIO (TBD),28,13,Factory test pad,Baseline,Continuity must be checked on target board
+2,ESP32 BlueRetro GPIO (TBD),29,21,GPU-adjacent controller line (no on-board protection),Optional after measurement; QSB 100R + ESD at pad,Exact pad and continuity not verified
+3,ESP32 BlueRetro GPIO (TBD),30,22,GPU-adjacent controller line (no on-board protection),Optional after measurement; QSB 100R + ESD at pad,Exact pad and continuity not verified
+4,ESP32 BlueRetro GPIO (TBD),31,14,Factory test pad,Baseline,Continuity must be checked on target board
