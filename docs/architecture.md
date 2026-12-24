@@ -13,6 +13,7 @@ Status: design reference for the three-phase plan (spec revision 4.0 for Phase 3
 | D5 | 2026-12-24 | HDMI feasibility on a real Wii Mini is the first Stage 2 milestone | Decided | No HDMI mod exists for the Wii Mini (Section 2); it is the project's main novelty and its largest technical unknown |
 | D6 | 2026-12-24 | GameCube ports 1 and 4 are the baseline; ports 2 and 3 are optional after measurement, with protection on the QSB | Decided | Community guide: ports 2 and 3 "lack safety circuits and thus should not be used" as-is |
 | D7 | 2026-12-24 | picoAVE (GPL-3.0) is a reference, not copied code | Decided | Copying it would make that firmware GPL-3.0 instead of MIT. If code is ever adapted, those files carry GPL-3.0 (see `LICENSE`) |
+| D9 | 2026-12-24 | Reuse abzman's Unlicense 4-port ESD board design for GameCube port protection; use TAPR-OHL projects (miniGCii, miniRGBii) as references only | Decided | Unlicense allows copying into this CERN-OHL-S project; TAPR OHL has its own reciprocal terms, so those designs are not copied |
 | D8 | 2026-12-24 | Three phases: Phase 1 existing mods, Phase 2 open HDMI mod, Phase 3 all-in-one (optional) | Decided | Existing kits already cover 80–90 % of the goals; the only missing piece is HDMI. Integration mainly adds tidiness, so it comes last and only if still wanted |
 
 ## 2. Prior art: existing Wii Mini mods (survey 2026-12)
@@ -23,8 +24,10 @@ Status: design reference for the three-phase plan (spec revision 4.0 for Phase 3
 | Wired network | Ethernet Enabler (Fullmetal5) + AX88772 USB adapter | Used as-is; online play to be verified (Section 5) |
 | Wi-Fi | webhdx Wi-Fi kit / [wiimini.hacks.guide Wi-Fi guide](https://wiimini.hacks.guide/wifi): restores the Wii Wi-Fi card, its 20-pin connector, and missing passives; needs the Wiini SD patcher and the original System Menu 4.3 with IOS 36/58/80 | Candidate network path (Section 5); motherboard-level mod, independent of the AIO board |
 | microSD + Reset | webhdx SDRST kit or generic wiring to test points | Integrated as passive microSD passthrough |
-| Component 480p | miniRGBii (open KiCad), taps the `AVE-RVL` analog outputs | Superseded by digital HDMI if D5 succeeds; fallback otherwise |
-| GameCube ports | Test pads for ports 1/4 and memory card 1; ports 2/3 lack protection | Driven by BlueRetro (D2, D6) |
+| Component 480p | miniRGBii (open KiCad, TAPR OHL; jobfeikens and Devnol), taps the `AVE-RVL` analog outputs; its KiCad board is a mechanical reference for mounting near the `AVE-RVL` | Superseded by digital HDMI if D5 succeeds; fallback otherwise |
+| GameCube ports | Test pads for ports 1/4 and memory card 1; ports 2/3 lack protection. **miniGCii** (Devnol, TAPR OHL): two wired ports on 3.5 mm TRRS jacks (tip 5 V rumble, ring1 3.3 V, ring2 data, sleeve GND). **abzman/wii-mini-boards** (Evan Allen, Unlicense): a **4-port GameCube ESD board for the Wii Mini** (two Würth WE-TVS `824014` TVS arrays plus filter capacitors) | Driven by BlueRetro (D2). The abzman board is the reference protection for all four ports (D6) and can be used as-is in Phase 1 |
+| GameCube memory cards | abzman memory-card breakout (Wii pinout, two slots, TVS-protected) | Optional; Nintendont already emulates memory cards on USB/SD |
+| USB protection | abzman Wii Mini USB ESD board (USB-A, WE-TVS `824014`, `DLW31SN900SQ2L` common-mode choke, ferrite) | Reference for the Phase 3 external USB port |
 | USB-C power | Wii USB-C PD boards (12/15 V) for the console only | Bench tool only (D1) |
 | BlueRetro internal | Commercial internal boards for the **GameCube**; nothing documented for the Wii Mini | Integrated on the main PCB |
 | HDMI | AVE-HDMI and Wii Dual exclude the Wii Mini; picoAVE (RP2040, GPL-3.0) and GCVideo target the regular Wii | **No Wii Mini HDMI mod known.** This project's main novelty (D5) |
@@ -237,3 +240,5 @@ The dual-role state table (Wii host vs. Pi host, interlock, power-button hazard)
 - [picoAVE](https://github.com/xtreme8000/picoAVE), [Wii Dual](https://consolemods.org/wiki/Wii:Wii_Dual), [Adding HDMI to the Nintendo Wii (2025)](https://ctrl-alt-rees.com/2025-04-11-adding-hdmi-to-the-nintendo-wii.html)
 - [Wiimmfi setup (wii.hacks.guide)](https://wii.hacks.guide/nintendowfc)
 - [BlueRetro internal adapter for GameCube](https://8bitmods.com/internal-bluetooth-blueretro-adapter-for-gamecube)
+- [Wii-Mini-Hacking on GitHub](https://github.com/Wii-Mini-Hacking): miniRGBii, miniGCii, wiini-sd-patcher, Pimp-My-mini guide sources
+- [abzman/wii-mini-boards](https://github.com/abzman/wii-mini-boards): 4-port GameCube ESD board, memory-card breakout, USB ESD board (Unlicense)

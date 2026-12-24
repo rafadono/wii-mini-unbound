@@ -37,7 +37,7 @@ Q10,BSS138,SOT-23,1,Fan PWM open-drain driver (inverting),TBD,TBD,docs/wii_mini_
 U22,USBLC6-2SC6,SOT-23-6,1,USB-C CC ESD,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
 U23,USBLC6-2SC6,SOT-23-6,1,External USB-A J5 ESD,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
 U24,USBLC6-4SC6,SOT-23-6,1,microSD ESD,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
-U25,USBLC6-4SC6,SOT-23-6,1,Joybus P1-P4 ESD (ESP32 BlueRetro lines),TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
+U25,USBLC6-4SC6,SOT-23-6,1,Joybus P1-P4 ESD (ESP32 BlueRetro lines),TBD,Wurth 824014 (WE-TVS; used in abzman 4-port GC ESD board),docs/wii_mini_aio_spec.md section 4,Specification only
 F1,TBD (PTC 0.1 A hold; >= 6 V),0805,1,HDMI pin 18 +5 V supply protection,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
 D8,BAT54,SOD-323,1,HDMI pin 18 reverse-current block,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only
 J9,TBD,USB-A or 4-pin header,1,Hub DN4 network port for a real AX88772-family adapter,TBD,TBD,docs/wii_mini_aio_spec.md section 4,Specification only

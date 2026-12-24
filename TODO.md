@@ -24,6 +24,7 @@
 - [ ] Install SDRST (microSD + Reset) and miniRGBii (480p component).
 - [ ] **BlueRetro on ports 1 and 4:** flash the GameCube build to an `ESP32-WROOM-32`/`-32UE` dev board; wire data to the port 1/4 test pads through 100 Ω each (no pull-up), power from the standby-off supply, ground near the pads. Confirm from the BlueRetro documentation which GPIOs drive GameCube ports and record the release used.
 - [ ] Verify each port in Wii and GameCube (Nintendont) software; pairing and reconnection; range with the case closed; no current into the data lines with the Wii off. Capture probe/origin/poll traces from BlueRetro and from a real GameCube controller as reference vectors.
+- [ ] (Optional) Enable ports 2 and 3: build abzman's 4-port GameCube ESD board (Unlicense, `abzman/wii-mini-boards`), locate the port 2/3 lines beside the GPU, and route all four data lines through it before connecting BlueRetro.
 - [ ] Install the USB-C PD kit and the Noctua fan.
 - [ ] Test a homebrew FTP server (e.g., ftpii) with a USB drive on the hub; confirm USB Loader GX / Nintendont load from the drive.
 - [ ] Write up the Phase 1 build in `docs/phase1_existing_mods.md`: what worked, photos, and the measurements later phases need.

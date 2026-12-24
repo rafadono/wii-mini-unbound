@@ -13,6 +13,8 @@ The license texts and official terms references are in [`LICENSES/`](LICENSES/).
 The design relies on these projects, which are not part of this repository and keep their own licenses:
 
 - **BlueRetro** (Apache License 2.0): firmware flashed onto the ESP32 module (`MOD2`) to drive the GameCube controller ports. Its build includes Espressif's ESP-IDF and closed radio libraries under their own terms. This repository does not contain BlueRetro code or binaries. Anyone who redistributes a BlueRetro binary (for example, a pre-flashed board or a release package) must include BlueRetro's license and any `NOTICE` file, and state which release was used.
+- **abzman/wii-mini-boards** (Unlicense): its 4-port GameCube ESD design may be reused in this project's hardware; the Unlicense places no conditions on that.
+- **miniRGBii and miniGCii** (TAPR Open Hardware License): used as references for pad locations, pinouts, and mounting. Their design files are not copied, because the TAPR OHL has its own reciprocal terms.
 - **picoAVE** (GPL-3.0): used as a technical reference for the Wii video tap. No picoAVE code is included. If any of it is adapted, the affected firmware files must be licensed GPL-3.0 instead of MIT and marked as such here.
 - **Homebrew software run on the console** (for example, BlueBomb, Ethernet Enabler, the Wiini SD patcher, ftpii, USB Loader GX, Nintendont): used as tools under their own licenses; not distributed here.
 

@@ -38,7 +38,7 @@ must use the same 24-circuit pin order and verified contact orientation.
 | 3 | ESP32 BlueRetro GPIO (TBD) | 30 | 22 | GPU-adjacent line; exact pad not identified |
 | 4 | ESP32 BlueRetro GPIO (TBD) | 31 | 14 | Factory test pad; verify continuity on the target board |
 
-**Ports 1 and 4 are the Rev A baseline. Ports 2 and 3 are optional:** the Wii Mini motherboard has no protection parts on those lines (the community guide says they "lack safety circuits and thus should not be used" as-is). The QSB therefore places a 100 ohm series resistor and an ESD clamp right at every Joybus pad, and ports 2 and 3 are enabled only after their pads are identified and measured.
+**Ports 1 and 4 are the Rev A baseline. Ports 2 and 3 are optional:** the Wii Mini motherboard has no protection parts on those lines (the community guide says they "lack safety circuits and thus should not be used" as-is). The QSB therefore places a 100 ohm series resistor and an ESD clamp right at every Joybus pad, and ports 2 and 3 are enabled only after their pads are identified and measured. Reference design: abzman's [4-port GameCube ESD board for the Wii Mini](https://github.com/abzman/wii-mini-boards) (Unlicense, so it may be reused here) with two Würth WE-TVS `824014` arrays and filter capacitors. For ports 1/4 pad locations and the TRRS pinout, see [miniGCii](https://github.com/Wii-Mini-Hacking/miniGCii) (TAPR OHL; reference only).
 
 Both drivers use open-drain-style signaling. The console's
 own pull-up is the only pull-up on each Joybus line: do not add one to the AIO

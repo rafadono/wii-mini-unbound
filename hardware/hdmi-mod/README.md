@@ -14,7 +14,7 @@ Status: concept. No schematic or PCB yet; feasibility on a real Wii Mini is the 
 | Output | HDMI or Mini-HDMI connector: 8 × 240 Ω on the TMDS lines, ESD, +5 V on pin 18 through a polyfuse, HPD divider, DDC level shifting |
 | Audio | HDMI audio (TERC4 data islands) is the target; an I2S DAC footprint is the fallback |
 | Power | From a Wii rail that is off in standby (identified in Phase 1); ~0.15 A at 3.3 V plus ≥55 mA at 5 V for HDMI pin 18 |
-| Board | Small 4-layer board for 100 Ω TMDS pairs, mounted near the `AVE-RVL`; connector exit through a small case cutout (location TBD in Milestone H4) |
+| Board | Small 4-layer board for 100 Ω TMDS pairs, mounted near the `AVE-RVL`; connector exit through a small case cutout (location TBD in Milestone H4). [miniRGBii](https://github.com/Wii-Mini-Hacking/miniRGBii)'s KiCad board (TAPR OHL) shows a proven mounting position next to the `AVE-RVL`; use it as a mechanical reference only |
 | Firmware | `firmware/rp2350` (MIT). `src/hstx_colorbar.c` is the starting point. picoAVE (GPL-3.0) is a reference only; adapting its code would make that firmware GPL-3.0 |
 
 ## Milestones

@@ -16,7 +16,9 @@ Sources and details for each mod: [architecture.md §2 and §10](architecture.md
 | USB-C power | Wii USB-C PD kit (12 V / 15 V, 3 A) | Powers the console only |
 | Quiet cooling | Noctua NF-A4x10 5V PWM in place of the stock fan | Fixed speed is acceptable |
 
-Not covered in Phase 1: digital HDMI (Phase 2), GameCube ports 2 and 3 (no protection on the motherboard; Phase 3 adds it on the QSB), internal storage with a hub, and a single integrated board (Phase 3).
+Optional in Phase 1: GameCube ports 2 and 3 through abzman's 4-port ESD board (see step 7), wired GameCube controllers through miniGCii's TRRS jacks, and a physical memory card slot through abzman's breakout (Nintendont already emulates memory cards).
+
+Not covered in Phase 1: digital HDMI (Phase 2), internal storage with a hub, and a single integrated board (Phase 3).
 
 ## Order of work
 
@@ -28,10 +30,10 @@ Not covered in Phase 1: digital HDMI (Phase 2), GameCube ports 2 and 3 (no prote
 3. **Network test (decides E or W).** AX88772 USB adapter through a powered hub, Ethernet Enabler, Wiimmfi patch (Priiloader automatic disc patching or USB Loader GX), then play Mario Kart Wii online and try WiiLink.
    - Works: keep **E**. Wi-Fi can come from a travel router in client mode next to the console.
    - Fails, or fully internal Wi-Fi preferred: choose **W**. Follow the community Wi-Fi guide exactly. Installing original Wii IOS without the Wi-Fi card or the Wiini SD patcher **bricks the console**; the guide's software part is still marked "in progress".
-4. **System Menu.** miniRGBii and the Wi-Fi restore both need the original Wii System Menu (4.3, matching region) on the Mini. Do it once, following the Wii Mini hacking guides, after the hardware that requires it is installed.
+4. **System Menu.** miniRGBii and the Wi-Fi restore both need the original Wii System Menu (4.3, matching region) on the Mini. Do it once, after the hardware that requires it is installed, using the Pimp-My-mini guide page that matches your build (`sminstall-nowifi` without the Wi-Fi card, `sminstall-wifi` with it) and the `wiini-sd-patcher` tool.
 5. **SDRST** (microSD + Reset). Install the kit or wire to the test points; apply the SD patch from the guide.
 6. **miniRGBii** for 480p component video.
-7. **BlueRetro on ports 1 and 4.** Flash the GameCube build of BlueRetro to the ESP32 dev board. Wire:
+7. **BlueRetro on ports 1 and 4 (2 and 3 optional).** For ports 2 and 3, first build abzman's 4-port GameCube ESD board (Unlicense, KiCad and Gerbers in `abzman/wii-mini-boards`) and route all four data lines through it; never connect ports 2 and 3 unprotected. Flash the GameCube build of BlueRetro to the ESP32 dev board. Wire:
    - Joybus data to the port 1 and port 4 test pads, each through a 100 Ω series resistor; no pull-up (the console provides it);
    - power from the standby-off supply found in step 1;
    - GND close to the data pads.
