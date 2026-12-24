@@ -1,6 +1,6 @@
 # Main PCB
 
-Hierarchical KiCad project for the 4-layer AIO main board (USB-C PD, RP2350B video, ESP32 BlueRetro controllers, USB hub). Rev A (spec revision 3.0) has no Pi Zero 2 W; it keeps an unpopulated expansion header `J11` for the optional Stage 6 add-on. Open `main-pcb.kicad_pro` in KiCad 8/9; the root schematic is `main-pcb.kicad_sch`.
+**Phase 3 (optional).** Hierarchical KiCad project for the 4-layer AIO main board (USB-C PD, RP2350B video, ESP32 BlueRetro controllers, USB hub). The board (spec revision 4.0) has no Pi Zero 2 W; it keeps an unpopulated expansion header `J11` for the optional Stage 6 add-on. Open `main-pcb.kicad_pro` in KiCad 8/9; the root schematic is `main-pcb.kicad_sch`.
 
 The root schematic separates the design into four functional sheets:
 

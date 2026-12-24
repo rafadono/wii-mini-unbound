@@ -1,9 +1,9 @@
-# Nintendo Wii Mini (RVO-CPU-01) All-in-One (AIO) Hardware Specification & KiCad Design Guide
+# Nintendo Wii Mini (RVO-CPU-01) All-in-One (AIO) Hardware Specification & KiCad Design Guide (Phase 3, optional)
 
 > **Status: Work in Progress (WIP) — Design Baseline Only.**
 > Do not fabricate or solder from this document yet. No motherboard pads, schematics, PCB layouts, or power budgets have been verified on real Wii Mini hardware. See [hardware_interface_risks.md](hardware_interface_risks.md) and [TODO.md](../TODO.md) for open validation gates.
 
-**Document Revision:** 3.1 (2026-12-24: Rev A without the Pi, BlueRetro (ESP32) for controllers, RP2350B for video; network chosen for online play at the Stage 1 gate; HDMI feasibility first in Stage 2; GameCube ports 1/4 baseline. Decisions and prior-art survey: [architecture.md](architecture.md). Historical audit: [design_audit_and_diagrams.md](design_audit_and_diagrams.md))
+**Document Revision:** 4.0 (2026-12-24: this document now specifies the optional **Phase 3** all-in-one board. Phase 1 uses existing mods ([phase1_existing_mods.md](phase1_existing_mods.md)); Phase 2 is the open HDMI mod ([hardware/hdmi-mod](../hardware/hdmi-mod/README.md)), whose design this board absorbs. Revision 3.1 content is unchanged otherwise. Decisions: [architecture.md](architecture.md). Historical audit: [design_audit_and_diagrams.md](design_audit_and_diagrams.md))
 **Target Platform:** Nintendo Wii Mini `RVO-CPU-01` motherboard (`RVO-CPU-10` deferred to separate QSB variants)
 **Target Manufacturing Standard:** IPC-2221B, IPC-2152, IPC-7351B/C, IPC-A-610 Class 2
 **Assembly Strategy:** Turnkey SMT PCBA (JLCPCB / PCBWay) for all QFNs, the ESP32 module, and passives; hand-solder through-hole headers and the QSB.
@@ -351,6 +351,8 @@ During Stage 1–2 prototyping, use short bench wires and off-the-shelf breakout
 ## 7. Sequential Solo-Builder Execution Roadmap (Stages 0–5, optional Stage 6)
 
 To minimize financial risk and avoid respinning a 4-layer PCBA due to unverified firmware or mechanical assumptions, follow this strict sequential workflow from easiest/zero-cost steps to final integration.
+
+**Mapping to the project phases:** Stages 0 and 1 and Milestone 2.0b are carried out in **Phase 1** ([plan](phase1_existing_mods.md)) with existing mods. Milestones 2.0a and 2C are **Phase 2** milestones H0–H3 ([HDMI mod plan](../hardware/hdmi-mod/README.md)). Milestone 2B and Stages 3–6 are **Phase 3** and start only after Phase 2 H1 passes.
 
 ### Stage 0: Immediate Physical Recon (Zero Cost, No Soldering)
 

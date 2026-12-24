@@ -1,6 +1,6 @@
 # Architecture and Decisions (living reference)
 
-Status: design reference for spec revision 3.1. Nothing here is verified on hardware unless stated. The [specification](wii_mini_aio_spec.md) holds the detailed schematics, BOM, and roadmap; this page holds the decisions, the prior-art survey, and the reference diagrams. The historical audit (findings F1–F18) is in [design_audit_and_diagrams.md](design_audit_and_diagrams.md).
+Status: design reference for the three-phase plan (spec revision 4.0 for Phase 3). Nothing here is verified on hardware unless stated. Phase plans: [Phase 1, existing mods](phase1_existing_mods.md), [Phase 2, open HDMI mod](../hardware/hdmi-mod/README.md), and the [Phase 3 all-in-one specification](wii_mini_aio_spec.md) with the detailed schematics, BOM, and roadmap; this page holds the decisions, the prior-art survey, and the reference diagrams. The historical audit (findings F1–F18) is in [design_audit_and_diagrams.md](design_audit_and_diagrams.md).
 
 ## 1. Decision log
 
@@ -13,6 +13,7 @@ Status: design reference for spec revision 3.1. Nothing here is verified on hard
 | D5 | 2026-12-24 | HDMI feasibility on a real Wii Mini is the first Stage 2 milestone | Decided | No HDMI mod exists for the Wii Mini (Section 2); it is the project's main novelty and its largest technical unknown |
 | D6 | 2026-12-24 | GameCube ports 1 and 4 are the baseline; ports 2 and 3 are optional after measurement, with protection on the QSB | Decided | Community guide: ports 2 and 3 "lack safety circuits and thus should not be used" as-is |
 | D7 | 2026-12-24 | picoAVE (GPL-3.0) is a reference, not copied code | Decided | Copying it would make that firmware GPL-3.0 instead of MIT. If code is ever adapted, those files carry GPL-3.0 (see `LICENSE`) |
+| D8 | 2026-12-24 | Three phases: Phase 1 existing mods, Phase 2 open HDMI mod, Phase 3 all-in-one (optional) | Decided | Existing kits already cover 80–90 % of the goals; the only missing piece is HDMI. Integration mainly adds tidiness, so it comes last and only if still wanted |
 
 ## 2. Prior art: existing Wii Mini mods (survey 2026-12)
 
@@ -28,7 +29,7 @@ Status: design reference for spec revision 3.1. Nothing here is verified on hard
 | BlueRetro internal | Commercial internal boards for the **GameCube**; nothing documented for the Wii Mini | Integrated on the main PCB |
 | HDMI | AVE-HDMI and Wii Dual exclude the Wii Mini; picoAVE (RP2040, GPL-3.0) and GCVideo target the regular Wii | **No Wii Mini HDMI mod known.** This project's main novelty (D5) |
 
-**What is new here:** digital HDMI on the Wii Mini, and integrating power, video, four Bluetooth controllers, network, storage, and cooling on one open board. Each other function exists as a separate kit.
+**What is new here:** digital HDMI on the Wii Mini (Phase 2). Integrating power, video, four Bluetooth controllers, network, storage, and cooling on one open board (Phase 3) is new as a package but adds little function over the separate kits, which is why it is optional (D8).
 
 **What was dropped from the first concept:** Wi-Fi through the Pi (replaced by D4), file access with the Wii off and remote power (Stage 6), and the project's own Joybus firmware as the main path (now the fallback).
 
@@ -217,12 +218,12 @@ The dual-role state table (Wii host vs. Pi host, interlock, power-button hazard)
 
 ## 9. Order of work
 
-1. **Stage 0:** open the Wii Mini, confirm `RVO-CPU-01`, take scaled photos, identify a Wii rail that is off in standby (for `WII_3V3_SENSE`), and measure the port 2/3 lines.
-2. **Stage 1:** softmod and NAND backup; AX88772 + Ethernet Enabler + **Wiimmfi test with Mario Kart Wii**; homebrew FTP to a USB drive. Decide D4.
-3. **Stage 2.0a (HDMI feasibility):** tap the `AVE-RVL` digital bus of the real Wii Mini into a Pico 2 and show a stable 480p image over HDMI. If this fails, the video plan falls back to miniRGBii-style component output.
-4. **Stage 2.0b (BlueRetro gate):** ESP32 dev board with BlueRetro on ports 1 and 4; then ports 2 and 3 only after adding protection and measuring. Decide D2.
-5. **Stage 2A–2C:** housekeeping firmware, HDMI audio or DAC fallback, genlock.
-6. **Stage 3–4:** QSB capture and fit check, then main PCB capture (Sheet 1 from vendor reference designs), ERC, layout, DRC.
+1. **Phase 1 recon:** open the Wii Mini, confirm `RVO-CPU-01`, take scaled photos, identify a supply that is off in standby, and locate the port 1/4 pads.
+2. **Phase 1 network test:** softmod and NAND backup; AX88772 + Ethernet Enabler + Wiimmfi test with Mario Kart Wii. Decide D4.
+3. **Phase 2 H0–H1:** HSTX colour bars on a Pico 2, then the real Wii Mini's `AVE-RVL` digital bus to HDMI (go/no-go for D5).
+4. **Phase 1 remaining mods:** SDRST, miniRGBii, BlueRetro on ports 1/4 (decides D2), USB-C, fan.
+5. **Phase 2 H2–H5:** stable video, audio, small board, installation guide.
+6. **Phase 3 (optional):** QSB and main PCB per the specification, reusing the Phase 2 HDMI design and the Phase 1 measurements.
 
 ## 10. Sources (prior-art survey, 2026-12)
 

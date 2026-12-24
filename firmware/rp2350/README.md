@@ -1,6 +1,6 @@
 # RP2350B Firmware
 
-**Role in Rev A (spec revision 3.0):** the RP2350B handles AVE video capture, HSTX HDMI output, and board housekeeping (fan PWM and tachometer, `TMP102`, `STUSB4500` status, hub reset). The GameCube ports are driven by BlueRetro on an ESP32, not by this firmware. Housekeeping and AVE capture are not written yet; `src/hstx_colorbar.c` is the current video test.
+**Role by phase:** in **Phase 2** this firmware drives the open HDMI mod (`RP2350A`: AVE capture and HSTX output; see [hardware/hdmi-mod](../../hardware/hdmi-mod/README.md)). In the optional **Phase 3** board the RP2350B also handles housekeeping (fan PWM and tachometer, `TMP102`, `STUSB4500` status, hub reset). The GameCube ports are driven by BlueRetro on an ESP32, not by this firmware. Housekeeping and AVE capture are not written yet; `src/hstx_colorbar.c` is the current video test.
 
 **Fallback controller path:** the Joybus emulator, SPI link, and protocol core below implement the earlier Pi + SPI + RP2350B design (spec revision 2.3). They stay in the repository, host-tested and PIO-simulated, in case BlueRetro fails the Stage 2.0b gate. They are also useful for decoding the Stage 2.0b reference captures. `rp2350b-four-port.cmake` belongs to this fallback path; its pin map conflicts with the Rev A board (GPIO28–31 are housekeeping there).
 

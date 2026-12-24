@@ -1,6 +1,6 @@
 # Pi Zero 2 W Software
 
-**Status in spec revision 3.0:** the Rev A board has no Pi. This software serves two optional uses: the Stage 6 add-on (SFTP access to the internal drive while the Wii is off, remote power/reset, telemetry) and the fallback controller path (Bluetooth controllers over SPI to the RP2350B) if BlueRetro fails the Stage 2.0b gate. The bounded fan curve in `thermal_policy.py` is also the reference for the RP2350B housekeeping firmware.
+**Status (Phase 3, spec revision 4.0):** the all-in-one board has no Pi, and Phases 1–2 do not use it. This software serves two optional uses: the Stage 6 add-on (SFTP access to the internal drive while the Wii is off, remote power/reset, telemetry) and the fallback controller path (Bluetooth controllers over SPI to the RP2350B) if BlueRetro fails the Stage 2.0b gate. The bounded fan curve in `thermal_policy.py` is also the reference for the RP2350B housekeeping firmware.
 
 Services planned for the Pi Zero 2 W: SFTP/Samba access to the internal USB drive, Bluetooth controller transport over SPI to the RP2350B, and guarded USB mux control. The console's network baseline is a real AX88772 adapter on the hub; a Pi USB-Ethernet gadget emulating an AX88772 is an optional research track whose compatibility is unverified.
 

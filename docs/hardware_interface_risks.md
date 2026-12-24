@@ -1,6 +1,6 @@
 # Hardware Interface Map and Risk Register
 
-Status: planning baseline only (spec revision 3.1: Rev A without the Pi; BlueRetro on an ESP32 drives the Joybus lines, the RP2350B handles video and housekeeping, the Pi is an optional Stage 6 add-on; decisions in [architecture.md](architecture.md)). No Wii Mini board, QSB, or assembled AIO board has been measured in this repository. A specification entry is not a verified electrical connection.
+Status: planning baseline only. Covers all three phases: Phase 1 (existing mods), Phase 2 (open HDMI mod, risks 11, 17, 18), and the optional Phase 3 all-in-one board (spec revision 4.0: BlueRetro on an ESP32, RP2350B for video and housekeeping, Pi as optional Stage 6 add-on). Decisions in [architecture.md](architecture.md). No Wii Mini board, QSB, or assembled board has been measured in this repository. A specification entry is not a verified electrical connection.
 
 ## Interface map
 

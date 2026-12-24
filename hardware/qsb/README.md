@@ -1,6 +1,6 @@
 # Quick Solder Board (QSB)
 
-The QSB connects the Wii Mini motherboard to the AIO main PCB. In Rev A (spec
+**Phase 3 (optional).** The QSB connects the Wii Mini motherboard to the AIO main PCB. The Phase 2 [HDMI mod](../hdmi-mod/README.md) taps the same `AVE-RVL` signals as `QSB-Video`; keep the two compatible. In Rev A (spec
 revision 3.0) an ESP32 running BlueRetro on the main PCB drives the four
 Joybus lines; the RP2350B Joybus firmware is the fallback. The QSB does not
 depend on that choice: FFC-2 carries the same four lines either way. It does
