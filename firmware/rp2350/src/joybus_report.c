@@ -28,23 +28,26 @@ bool wii_joybus_build_report(
         return false;
     }
 
+    /* GameCube poll report, MSB first (libogc PAD_BUTTON_* layout):
+     * byte 0: 0 0 Origin Start Y X B A
+     * byte 1: 1 L R Z Up Down Right Left */
     report[0] =
-        (uint8_t)((button_pressed(state, WII_BUTTON_A) ? 1u : 0u) << 7u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_B) ? 1u : 0u) << 6u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_X) ? 1u : 0u) << 5u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_Y) ? 1u : 0u) << 4u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_START) ? 1u : 0u) << 3u) |
-        (uint8_t)((origin ? 1u : 0u) << 2u);
+        (uint8_t)((origin ? 1u : 0u) << 5u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_START) ? 1u : 0u) << 4u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_Y) ? 1u : 0u) << 3u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_X) ? 1u : 0u) << 2u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_B) ? 1u : 0u) << 1u) |
+        (uint8_t)(button_pressed(state, WII_BUTTON_A) ? 1u : 0u);
 
     report[1] =
-        (uint8_t)((button_pressed(state, WII_BUTTON_DPAD_LEFT) ? 1u : 0u) << 7u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_DPAD_RIGHT) ? 1u : 0u) << 6u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_DPAD_DOWN) ? 1u : 0u) << 5u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_DPAD_UP) ? 1u : 0u) << 4u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_BACK) ? 1u : 0u) << 3u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_RIGHT_SHOULDER) ? 1u : 0u) << 2u) |
-        (uint8_t)((button_pressed(state, WII_BUTTON_LEFT_SHOULDER) ? 1u : 0u) << 1u) |
-        1u;
+        0x80u |
+        (uint8_t)((button_pressed(state, WII_BUTTON_LEFT_SHOULDER) ? 1u : 0u) << 6u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_RIGHT_SHOULDER) ? 1u : 0u) << 5u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_BACK) ? 1u : 0u) << 4u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_DPAD_UP) ? 1u : 0u) << 3u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_DPAD_DOWN) ? 1u : 0u) << 2u) |
+        (uint8_t)((button_pressed(state, WII_BUTTON_DPAD_RIGHT) ? 1u : 0u) << 1u) |
+        (uint8_t)(button_pressed(state, WII_BUTTON_DPAD_LEFT) ? 1u : 0u);
 
     report[2] = axis_to_stick(state->connected ? state->left_x : 0, false);
     report[3] = axis_to_stick(state->connected ? state->left_y : 0, true);

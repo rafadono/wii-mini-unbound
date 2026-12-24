@@ -29,9 +29,22 @@ jobs:
             firmware/rp2350/src/controller_protocol.c \
             firmware/rp2350/src/joybus_report.c \
             firmware/rp2350/src/joybus_wire.c \
+            firmware/rp2350/src/joybus_command.c \
             firmware/rp2350/tests/test_controller_protocol.c \
             -o /tmp/wii-controller-protocol-test
           /tmp/wii-controller-protocol-test
+
+  joybus-pio-simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Assemble and simulate the Joybus PIO program
+        run: |
+          python -m pip install adafruit-circuitpython-pioasm==1.3.8 rp2040-pio-emulator==0.88.0
+          python firmware/rp2350/tests/sim_joybus_pio.py
 
   markdown:
     runs-on: ubuntu-latest

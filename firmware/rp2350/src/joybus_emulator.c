@@ -10,21 +10,24 @@
 #include "hardware/spi.h"
 #include "hardware/sync.h"
 #include "joybus.pio.h"
+#include "joybus_command.h"
 #include "joybus_report.h"
 #include "joybus_wire.h"
 #include "pico/stdlib.h"
 
+/* Pico 2 bench defaults. SPI0 sits on GPIO0-3 so that it does not overlap the
+ * HSTX pins (GPIO12-19) used by the HDMI milestone. */
 #ifndef WII_SPI_RX_PIN
-#define WII_SPI_RX_PIN 16
+#define WII_SPI_RX_PIN 0
 #endif
 #ifndef WII_SPI_CSN_PIN
-#define WII_SPI_CSN_PIN 17
+#define WII_SPI_CSN_PIN 1
 #endif
 #ifndef WII_SPI_SCK_PIN
-#define WII_SPI_SCK_PIN 18
+#define WII_SPI_SCK_PIN 2
 #endif
 #ifndef WII_SPI_TX_PIN
-#define WII_SPI_TX_PIN 19
+#define WII_SPI_TX_PIN 3
 #endif
 #ifndef WII_JOYBUS_PORT0_PIN
 #define WII_JOYBUS_PORT0_PIN 8
@@ -38,10 +41,16 @@
 #ifndef WII_JOYBUS_PORT3_PIN
 #define WII_JOYBUS_PORT3_PIN 11
 #endif
+/* Optional input that is high while the Wii is powered (WII_3V3_SENSE).
+ * A negative value means "not wired": the console is assumed powered. */
+#ifndef WII_POWER_SENSE_PIN
+#define WII_POWER_SENSE_PIN -1
+#endif
 
-#define SPI_FRAME_RATE_HZ 1000000u
-#define JOYBUS_PIO_CLOCK_HZ 30000000u
+#define SPI_BAUD_HZ 1000000u
+#define JOYBUS_PIO_CLOCK_HZ 8000000u
 #define CONTROLLER_STALE_US 50000u
+#define JOYBUS_END_OF_COMMAND 0xFFFFFFFFu
 
 static PIO joybus_pio = pio0;
 static const uint joybus_pins[WII_CONTROLLER_PORT_COUNT] = {
@@ -53,79 +62,115 @@ static const uint joybus_pins[WII_CONTROLLER_PORT_COUNT] = {
 static uint joybus_sms[WII_CONTROLLER_PORT_COUNT];
 static uint joybus_program_offset;
 static pio_sm_config joybus_configs[WII_CONTROLLER_PORT_COUNT];
-static uint spi_dma_channels[2];
-static uint8_t spi_frames[2][WII_CONTROLLER_FRAME_SIZE];
+
+static uint spi_dma_channel;
+static uint8_t spi_frame[WII_CONTROLLER_FRAME_SIZE];
+static volatile uint32_t spi_rejected_frames;
+
 static wii_controller_state_t gamepad_states[WII_CONTROLLER_PORT_COUNT];
 static uint32_t gamepad_updated_us[WII_CONTROLLER_PORT_COUNT];
-static uint8_t command_bytes[WII_CONTROLLER_PORT_COUNT][3];
+static uint8_t command_bytes[WII_CONTROLLER_PORT_COUNT][JOYBUS_MAX_COMMAND_BYTES];
 static uint8_t command_lengths[WII_CONTROLLER_PORT_COUNT];
+static bool command_overflow[WII_CONTROLLER_PORT_COUNT];
 static bool origin_pending[WII_CONTROLLER_PORT_COUNT] = {
     true, true, true, true
 };
 
-static void spi_dma_irq_handler(void) {
-    const uint32_t pending = dma_hw->ints0;
-    for (uint index = 0; index < 2u; ++index) {
-        const uint channel = spi_dma_channels[index];
-        const uint32_t mask = 1u << channel;
-        if ((pending & mask) == 0u) {
-            continue;
-        }
-
-        dma_hw->ints0 = mask;
-        wii_controller_state_t decoded;
-        if (wii_controller_decode_frame(
-                spi_frames[index],
-                sizeof(spi_frames[index]),
-                &decoded
-            )) {
-            gamepad_states[decoded.port] = decoded;
-            gamepad_updated_us[decoded.port] = time_us_32();
-        }
-
-        dma_channel_set_write_addr(channel, spi_frames[index], false);
-        dma_channel_set_trans_count(
-            channel,
-            WII_CONTROLLER_FRAME_SIZE,
-            false
-        );
+static void restart_spi_dma(void) {
+    /* Discard anything the previous transaction left in the RX FIFO. */
+    while (spi_is_readable(spi0)) {
+        (void)spi_get_hw(spi0)->dr;
     }
+    dma_channel_set_write_addr(spi_dma_channel, spi_frame, false);
+    dma_channel_set_trans_count(
+        spi_dma_channel,
+        WII_CONTROLLER_FRAME_SIZE,
+        true
+    );
+}
+
+/* Each frame is one chip-select assertion. On CS release, accept the buffer
+ * only if exactly one full frame arrived, then re-arm. A lost or extra byte
+ * therefore affects a single frame instead of desynchronising the stream. */
+static void spi_cs_irq_handler(uint gpio, uint32_t events) {
+    if (gpio != WII_SPI_CSN_PIN || (events & GPIO_IRQ_EDGE_RISE) == 0u) {
+        return;
+    }
+
+    /* Let the DMA move the final byte out of the FIFO if it is still there. */
+    for (uint spin = 0; spin < 64u &&
+                        dma_channel_is_busy(spi_dma_channel) &&
+                        spi_is_readable(spi0);
+         ++spin) {
+        tight_loop_contents();
+    }
+
+    const bool complete = !dma_channel_is_busy(spi_dma_channel) &&
+                          (dma_channel_hw_addr(spi_dma_channel)->transfer_count &
+                           0x0FFFFFFFu) == 0u;  /* RP2350: bits 31..28 = MODE */
+    dma_channel_abort(spi_dma_channel);
+
+    wii_controller_state_t decoded;
+    if (complete &&
+        wii_controller_decode_frame(spi_frame, sizeof(spi_frame), &decoded)) {
+        gamepad_states[decoded.port] = decoded;
+        gamepad_updated_us[decoded.port] = time_us_32();
+    } else {
+        ++spi_rejected_frames;
+    }
+    restart_spi_dma();
 }
 
 static void configure_spi_receiver(void) {
-    spi_init(spi0, SPI_FRAME_RATE_HZ);
-    spi_set_format(spi0, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+    spi_init(spi0, SPI_BAUD_HZ);
+    /* Mode 3: the PL022 slave in CPHA=0 expects CS to toggle between bytes,
+     * but Linux spidev keeps CS asserted for a whole transfer. */
+    spi_set_format(spi0, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST);
     spi_set_slave(spi0, true);
     gpio_set_function(WII_SPI_RX_PIN, GPIO_FUNC_SPI);
     gpio_set_function(WII_SPI_CSN_PIN, GPIO_FUNC_SPI);
     gpio_set_function(WII_SPI_SCK_PIN, GPIO_FUNC_SPI);
     gpio_set_function(WII_SPI_TX_PIN, GPIO_FUNC_SPI);
 
-    spi_dma_channels[0] = dma_claim_unused_channel(true);
-    spi_dma_channels[1] = dma_claim_unused_channel(true);
-    for (uint index = 0; index < 2u; ++index) {
-        const uint channel = spi_dma_channels[index];
-        const uint next = spi_dma_channels[1u - index];
-        dma_channel_config config = dma_channel_get_default_config(channel);
-        channel_config_set_transfer_data_size(&config, DMA_SIZE_8);
-        channel_config_set_read_increment(&config, false);
-        channel_config_set_write_increment(&config, true);
-        channel_config_set_dreq(&config, DREQ_SPI0_RX);
-        channel_config_set_chain_to(&config, next);
-        dma_channel_configure(
-            channel,
-            &config,
-            spi_frames[index],
-            &spi_get_hw(spi0)->dr,
-            WII_CONTROLLER_FRAME_SIZE,
-            false
-        );
-        dma_channel_set_irq0_enabled(channel, true);
-    }
+    spi_dma_channel = dma_claim_unused_channel(true);
+    dma_channel_config config = dma_channel_get_default_config(spi_dma_channel);
+    channel_config_set_transfer_data_size(&config, DMA_SIZE_8);
+    channel_config_set_read_increment(&config, false);
+    channel_config_set_write_increment(&config, true);
+    channel_config_set_dreq(&config, DREQ_SPI0_RX);
+    dma_channel_configure(
+        spi_dma_channel,
+        &config,
+        spi_frame,
+        &spi_get_hw(spi0)->dr,
+        WII_CONTROLLER_FRAME_SIZE,
+        true
+    );
 
-    irq_set_exclusive_handler(DMA_IRQ_0, spi_dma_irq_handler);
-    irq_set_enabled(DMA_IRQ_0, true);
-    dma_channel_start(spi_dma_channels[0]);
+    /* GPIO edge interrupts work while the pin is assigned to SPI. */
+    gpio_set_irq_enabled_with_callback(
+        WII_SPI_CSN_PIN,
+        GPIO_IRQ_EDGE_RISE,
+        true,
+        spi_cs_irq_handler
+    );
+}
+
+static void configure_power_sense(void) {
+#if WII_POWER_SENSE_PIN >= 0
+    gpio_init(WII_POWER_SENSE_PIN);
+    gpio_set_dir(WII_POWER_SENSE_PIN, GPIO_IN);
+    /* Pull-down only: never source current into an unpowered console. */
+    gpio_pull_down(WII_POWER_SENSE_PIN);
+#endif
+}
+
+static bool wii_powered(void) {
+#if WII_POWER_SENSE_PIN >= 0
+    return gpio_get(WII_POWER_SENSE_PIN);
+#else
+    return true;
+#endif
 }
 
 static void configure_joybus(void) {
@@ -137,9 +182,10 @@ static void configure_joybus(void) {
         pio_sm_config *config = &joybus_configs[port];
         *config = joybus_program_get_default_config(joybus_program_offset);
         sm_config_set_in_pins(config, pin);
+        sm_config_set_jmp_pin(config, pin);
         sm_config_set_set_pins(config, pin, 1u);
         sm_config_set_sideset_pins(config, pin);
-        sm_config_set_in_shift(config, false, true, 9u);
+        sm_config_set_in_shift(config, false, true, 8u);
         sm_config_set_out_shift(config, false, true, 32u);
         sm_config_set_clkdiv(
             config,
@@ -147,7 +193,11 @@ static void configure_joybus(void) {
         );
 
         pio_gpio_init(joybus_pio, pin);
-        gpio_pull_up(pin);
+        /* The console provides the pull-up. A local pull-up would back-power
+         * the console's pins while it is off. */
+        gpio_disable_pulls(pin);
+        gpio_set_drive_strength(pin, GPIO_DRIVE_STRENGTH_12MA);
+        pio_sm_set_pins_with_mask(joybus_pio, sm, 0u, 1u << pin);
         pio_sm_set_consecutive_pindirs(joybus_pio, sm, pin, 1u, false);
         pio_sm_init(
             joybus_pio,
@@ -189,7 +239,7 @@ static void send_joybus_response(
         &joybus_configs[port]
     );
     for (size_t index = 0; index < word_count; ++index) {
-        pio_sm_put_blocking(joybus_pio, sm, words[index]);
+        pio_sm_put(joybus_pio, sm, words[index]);
     }
     pio_sm_set_enabled(joybus_pio, sm, true);
 }
@@ -211,65 +261,48 @@ static void handle_joybus_command(
     const uint8_t *command,
     uint8_t length
 ) {
-    uint8_t response[MAX_JOYBUS_RESPONSE_BYTES];
-    size_t response_length = 0u;
-
-    if (length == 1u && (command[0] == 0x00u || command[0] == 0xFFu)) {
-        response[0] = 0x09u;
-        response[1] = 0x00u;
-        response[2] = 0x03u;
-        response_length = 3u;
-    } else if ((command[0] == 0x41u || command[0] == 0x42u) &&
-               (length == 1u || length == 3u)) {
-        const wii_controller_state_t state = current_gamepad_state(port);
-        if (!wii_joybus_build_report(&state, true, response)) {
-            return;
-        }
-        response[8] = 0u;
-        response[9] = 0u;
-        response_length = 10u;
-        origin_pending[port] = false;
-    } else if (command[0] == 0x40u && length == 3u && command[1] == 0x03u) {
-        const wii_controller_state_t state = current_gamepad_state(port);
-        if (!wii_joybus_build_report(&state, origin_pending[port], response)) {
-            return;
-        }
-        response_length = WII_JOYBUS_REPORT_SIZE;
-    }
-
+    uint8_t response[WII_JOYBUS_MAX_RESPONSE_BYTES];
+    const wii_controller_state_t state = current_gamepad_state(port);
+    const size_t response_length = wii_joybus_handle_command(
+        command,
+        length,
+        &state,
+        &origin_pending[port],
+        response
+    );
     if (response_length != 0u) {
-        // The stop bit is sampled before its 4-us cell ends; retain a 4-us reply guard.
-        busy_wait_us_32(6u);
         send_joybus_response(port, response, response_length);
     }
 }
 
 static void service_joybus_input(void) {
+    const bool powered = wii_powered();
     for (uint port = 0; port < WII_CONTROLLER_PORT_COUNT; ++port) {
         const uint sm = joybus_sms[port];
         while (pio_sm_get_rx_fifo_level(joybus_pio, sm) > 0u) {
-            const uint32_t encoded = pio_sm_get(joybus_pio, sm);
-            if (command_lengths[port] >= sizeof(command_bytes[port])) {
+            const uint32_t word = pio_sm_get(joybus_pio, sm);
+            if (word == JOYBUS_END_OF_COMMAND) {
+                if (powered && !command_overflow[port] &&
+                    command_lengths[port] > 0u) {
+                    handle_joybus_command(
+                        (uint8_t)port,
+                        command_bytes[port],
+                        command_lengths[port]
+                    );
+                }
                 command_lengths[port] = 0u;
-            }
-            command_bytes[port][command_lengths[port]++] =
-                (uint8_t)((encoded >> 1u) & 0xFFu);
-
-            if ((encoded & 1u) != 0u) {
-                handle_joybus_command(
-                    (uint8_t)port,
-                    command_bytes[port],
-                    command_lengths[port]
-                );
-                command_lengths[port] = 0u;
-            } else if (command_lengths[port] == sizeof(command_bytes[port])) {
-                command_lengths[port] = 0u;
+                command_overflow[port] = false;
+            } else if (command_lengths[port] < JOYBUS_MAX_COMMAND_BYTES) {
+                command_bytes[port][command_lengths[port]++] = (uint8_t)word;
+            } else {
+                command_overflow[port] = true;
             }
         }
     }
 }
 
 int main(void) {
+    configure_power_sense();
     configure_spi_receiver();
     configure_joybus();
 

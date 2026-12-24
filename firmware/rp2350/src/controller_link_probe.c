@@ -6,23 +6,24 @@
 #include "pico/stdlib.h"
 
 #ifndef WII_SPI_RX_PIN
-#define WII_SPI_RX_PIN 16
+#define WII_SPI_RX_PIN 0
 #endif
 #ifndef WII_SPI_CSN_PIN
-#define WII_SPI_CSN_PIN 17
+#define WII_SPI_CSN_PIN 1
 #endif
 #ifndef WII_SPI_SCK_PIN
-#define WII_SPI_SCK_PIN 18
+#define WII_SPI_SCK_PIN 2
 #endif
 #ifndef WII_SPI_TX_PIN
-#define WII_SPI_TX_PIN 19
+#define WII_SPI_TX_PIN 3
 #endif
 
 #define SPI_FRAME_RATE_HZ 1000000u
 
 static void configure_spi_slave(void) {
     spi_init(spi0, SPI_FRAME_RATE_HZ);
-    spi_set_format(spi0, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+    /* Mode 3 matches the Pi bridge; see joybus_emulator.c for the reason. */
+    spi_set_format(spi0, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST);
     spi_set_slave(spi0, true);
 
     gpio_set_function(WII_SPI_RX_PIN, GPIO_FUNC_SPI);

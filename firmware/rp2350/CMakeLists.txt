@@ -12,14 +12,15 @@ set(CMAKE_CXX_STANDARD 17)
 
 pico_sdk_init()
 
-set(WII_SPI_RX_PIN 16 CACHE STRING "SPI0 RX pin (Pico 2 bench default)")
-set(WII_SPI_CSN_PIN 17 CACHE STRING "SPI0 CSn pin (Pico 2 bench default)")
-set(WII_SPI_SCK_PIN 18 CACHE STRING "SPI0 SCK pin (Pico 2 bench default)")
-set(WII_SPI_TX_PIN 19 CACHE STRING "SPI0 TX pin (Pico 2 bench default)")
+set(WII_SPI_RX_PIN 0 CACHE STRING "SPI0 RX pin (Pico 2 bench default)")
+set(WII_SPI_CSN_PIN 1 CACHE STRING "SPI0 CSn pin (Pico 2 bench default)")
+set(WII_SPI_SCK_PIN 2 CACHE STRING "SPI0 SCK pin (Pico 2 bench default)")
+set(WII_SPI_TX_PIN 3 CACHE STRING "SPI0 TX pin (Pico 2 bench default)")
 set(WII_JOYBUS_PORT0_PIN 8 CACHE STRING "Joybus port 0 data pin (Pico 2 bench default)")
 set(WII_JOYBUS_PORT1_PIN 9 CACHE STRING "Joybus port 1 data pin (Pico 2 bench default)")
 set(WII_JOYBUS_PORT2_PIN 10 CACHE STRING "Joybus port 2 data pin (Pico 2 bench default)")
 set(WII_JOYBUS_PORT3_PIN 11 CACHE STRING "Joybus port 3 data pin (Pico 2 bench default)")
+set(WII_POWER_SENSE_PIN -1 CACHE STRING "WII_3V3_SENSE input GPIO, -1 if not wired")
 
 add_executable(wii_controller_link_probe
     src/controller_protocol.c
@@ -47,6 +48,7 @@ add_executable(wii_stage2_controller_emulator
     src/controller_protocol.c
     src/joybus_report.c
     src/joybus_wire.c
+    src/joybus_command.c
     src/joybus_emulator.c
 )
 pico_generate_pio_header(
@@ -63,6 +65,7 @@ target_compile_definitions(wii_stage2_controller_emulator PRIVATE
     WII_JOYBUS_PORT1_PIN=${WII_JOYBUS_PORT1_PIN}
     WII_JOYBUS_PORT2_PIN=${WII_JOYBUS_PORT2_PIN}
     WII_JOYBUS_PORT3_PIN=${WII_JOYBUS_PORT3_PIN}
+    WII_POWER_SENSE_PIN=${WII_POWER_SENSE_PIN}
 )
 target_link_libraries(wii_stage2_controller_emulator
     pico_stdlib

@@ -1,38 +1,65 @@
 .program joybus
-.side_set 1 opt pindirs
+.side_set 1 pindirs
 
-; The 30 MHz PIO clock makes each 120-cycle Joybus bit exactly 4 us.
+; Clocked at 8 MHz: 1 cycle = 125 ns, 1 us = 8 cycles, one Joybus bit cell
+; (4 us) = 32 cycles. With a mandatory 1-bit side-set the delay field allows
+; at most [15].
+;
+; The line idles high (pulled up by the console). This program only ever
+; drives it low (side 1 = pin is an output holding 0) or releases it
+; (side 0 = input). Every receive instruction uses side 0.
+;
+; Receive path:
+;   - Each byte is 8 data bits, MSB first; autopush is configured at 8 bits,
+;     so every RX FIFO word that carries a data byte is in 0x00..0xFF.
+;   - A command ends with one stop bit ("1") followed by idle-high. After each
+;     bit, if no falling edge arrives within ~4 us (longer than the longest
+;     legal high time inside a command, 3 us), the command is complete: the
+;     stray stop bit is discarded and the marker 0xFFFFFFFF is pushed.
+;   - Every command starts with an empty ISR, so a malformed or unsupported
+;     command never misaligns the next one.
+;   - The JMP pin must be configured to the data pin.
+
 .public listen
 listen:
-    set pindirs, 0 side 0
-listen_bit:
-    wait 0 pin 0 side 0 [31]
-    nop side 0 [30]
-    in pins, 1 side 0
-    wait 1 pin 0 side 0
-    wait 0 pin 0 side 0
-    jmp listen_bit side 0
+    set pindirs, 0      side 0
+.wrap_target
+idle_reset:
+    mov isr, null       side 0       ; discard partial bits, reset shift counter
+    wait 1 pin 0        side 0
+    wait 0 pin 0        side 0       ; falling edge of the first bit
+sample:
+    nop                 side 0 [14]  ; ~2 us after the edge: "0" low, "1" high
+    in pins, 1          side 0
+    wait 1 pin 0        side 0       ; end of the low part of this bit
+    set x, 10           side 0       ; 11 polls x 3 cycles = 33 cycles ~ 4.1 us
+idle_poll:
+    jmp pin, idle_high  side 0
+    jmp sample          side 0       ; line low again: next bit has started
+idle_high:
+    jmp x--, idle_poll  side 0 [1]
+    mov isr, ~null      side 0       ; timeout: end of command
+    push noblock        side 0
+.wrap                                ; back to idle_reset
 
+; Transmit path: the first OSR word holds (bit count - 1) in bits 31..24 and
+; the first 24 stream bits; following words hold 32 stream bits each. The
+; stream is N x 8 data bits followed by one stop bit, produced by
+; wii_joybus_pack_response().
 .public transmit
 transmit:
-    set pins, 0 side 0
-    set pindirs, 0 side 0
-    pull block side 0
-    out y, 8 side 0
+    set pins, 0         side 0
+    pull block          side 0
+    out y, 8            side 0
 transmit_bit:
-    out x, 1 side 1 [28]
+    out x, 1            side 1 [6]   ; low for 8 cycles (1 us)
     jmp !x, transmit_zero side 1
-    nop side 0 [31]
-    nop side 0 [31]
-    nop side 0 [9]
-    nop side 0 [14]
-    jmp y-- transmit_bit side 0
-    jmp listen side 0
+    nop                 side 0 [15]  ; "1": high for 24 cycles (3 us)
+    nop                 side 0 [6]
+    jmp y--, transmit_bit side 0
+    jmp listen          side 0
 transmit_zero:
-    nop side 1 [31]
-    nop side 1 [17]
-    nop side 1 [9]
-    nop side 0 [23]
-    nop side 0 [4]
-    jmp y-- transmit_bit side 0
-    jmp listen side 0
+    nop                 side 1 [15]  ; "0": low for 16 more cycles (3 us total)
+    nop                 side 0 [6]   ; then high for 8 cycles (1 us)
+    jmp y--, transmit_bit side 0
+    jmp listen          side 0

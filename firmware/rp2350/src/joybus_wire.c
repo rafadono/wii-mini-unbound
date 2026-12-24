@@ -34,7 +34,9 @@ bool wii_joybus_pack_response(
         words[index] = 0u;
     }
 
-    const size_t bit_count = response_length * 9u;
+    /* Joybus framing: N x 8 data bits (MSB first) followed by a single
+     * stop bit "1". There is no per-byte framing bit. */
+    const size_t bit_count = response_length * 8u + 1u;
     const size_t remaining = bit_count > 24u ? bit_count - 24u : 0u;
     *word_count = 1u + (remaining + 31u) / 32u;
     words[0] = (uint32_t)(bit_count - 1u) << 24u;
@@ -48,11 +50,7 @@ bool wii_joybus_pack_response(
                 (uint8_t)((response[byte_index] >> bit) & 1u)
             );
         }
-        set_stream_bit(
-            words,
-            stream_index++,
-            byte_index + 1u == response_length ? 1u : 0u
-        );
     }
+    set_stream_bit(words, stream_index, 1u);
     return true;
 }

@@ -43,7 +43,9 @@ class SpidevTransport:
             raise ValueError("SPI bus/device must be non-negative and speed must be positive")
         self._spi = spidev.SpiDev()
         self._spi.open(bus, device)
-        self._spi.mode = 0
+        # Mode 3: the RP2350 (PL022) slave needs CS toggled between bytes in
+        # mode 0, while spidev keeps CS asserted for the whole frame.
+        self._spi.mode = 3
         self._spi.bits_per_word = 8
         self._spi.max_speed_hz = speed_hz
 
